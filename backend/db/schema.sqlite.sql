@@ -256,3 +256,30 @@ CREATE TABLE IF NOT EXISTS mission_attempts (
 
 CREATE INDEX IF NOT EXISTS idx_mission_sessions_child ON mission_sessions(child_id, mission_id);
 CREATE INDEX IF NOT EXISTS idx_mission_attempts_child ON mission_attempts(child_id, mission_id, skill);
+
+-- Main 3D game (Jungle Run): runs a signed-in child finished, for the parent dashboard (routes/jungle-runs.js)
+CREATE TABLE IF NOT EXISTS jungle_runs (
+  id TEXT PRIMARY KEY,
+  child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+  client_run_id TEXT NOT NULL,
+  score INTEGER NOT NULL DEFAULT 0,
+  distance INTEGER NOT NULL DEFAULT 0,
+  coins INTEGER NOT NULL DEFAULT 0,
+  correct INTEGER NOT NULL DEFAULT 0,
+  attempted INTEGER NOT NULL DEFAULT 0,
+  best_streak INTEGER NOT NULL DEFAULT 0,
+  grade INTEGER NOT NULL DEFAULT 1,
+  duration_seconds INTEGER NOT NULL DEFAULT 0,
+  played_on TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(child_id, client_run_id)
+);
+
+CREATE TABLE IF NOT EXISTS jungle_subject_stats (
+  id TEXT PRIMARY KEY,
+  child_id TEXT NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+  subject TEXT NOT NULL,
+  correct INTEGER NOT NULL DEFAULT 0,
+  attempted INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(child_id, subject)
+);

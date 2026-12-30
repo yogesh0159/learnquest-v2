@@ -1,8 +1,8 @@
 {
- "version": "13bd16188ba9",
- "assetsVersion": "3f57bd94ff04",
- "shellBytes": 3348068,
- "packBytes": 54912780,
+ "version": "54a7c9c92516",
+ "assetsVersion": "e39952a84472",
+ "shellBytes": 3557074,
+ "packBytes": 26807796,
  "shell": [
   {
    "url": "/asset-gallery.html",
@@ -46,8 +46,8 @@
   },
   {
    "url": "/child-login.html",
-   "hash": "96912607b172",
-   "bytes": 3433
+   "hash": "f7bc59672a1f",
+   "bytes": 5746
   },
   {
    "url": "/css/character-lab.css",
@@ -56,8 +56,8 @@
   },
   {
    "url": "/css/components.css",
-   "hash": "48b8609a0f8b",
-   "bytes": 12024
+   "hash": "a9fc29571275",
+   "bytes": 12578
   },
   {
    "url": "/css/explorer.css",
@@ -71,13 +71,13 @@
   },
   {
    "url": "/css/jungle-local-preview.css",
-   "hash": "e53bcf02a9ef",
-   "bytes": 25404
+   "hash": "bff218316724",
+   "bytes": 32388
   },
   {
    "url": "/css/jungle-runner.css",
-   "hash": "3d154224a67c",
-   "bytes": 10152
+   "hash": "cdc2d620a193",
+   "bytes": 10306
   },
   {
    "url": "/css/realworld-missions.css",
@@ -111,13 +111,13 @@
   },
   {
    "url": "/index.html",
-   "hash": "e77db0ba5e44",
-   "bytes": 10634
+   "hash": "7ca12301ba4a",
+   "bytes": 10635
   },
   {
    "url": "/js/api.js",
-   "hash": "bc25ddd87a8b",
-   "bytes": 5338
+   "hash": "d5def550f1af",
+   "bytes": 6511
   },
   {
    "url": "/js/asset-gallery.js",
@@ -161,8 +161,8 @@
   },
   {
    "url": "/js/game/core/input-controller.js",
-   "hash": "f47c9b6a88aa",
-   "bytes": 2909
+   "hash": "2dcdb8b93ad4",
+   "bytes": 3412
   },
   {
    "url": "/js/game/core/learning-focus.js",
@@ -186,13 +186,18 @@
   },
   {
    "url": "/js/game/jungle-run/achievements.js",
-   "hash": "7436e8393ec6",
-   "bytes": 2270
+   "hash": "abe8eb8a010b",
+   "bytes": 2594
   },
   {
    "url": "/js/game/jungle-run/adaptive-resolution.js",
    "hash": "bb2cb9486926",
    "bytes": 2851
+  },
+  {
+   "url": "/js/game/jungle-run/age-groups.js",
+   "hash": "983aaf3ae720",
+   "bytes": 4551
   },
   {
    "url": "/js/game/jungle-run/animation-aliases.js",
@@ -235,6 +240,11 @@
    "bytes": 1828
   },
   {
+   "url": "/js/game/jungle-run/coach.js",
+   "hash": "8aef9aab2dc9",
+   "bytes": 19103
+  },
+  {
    "url": "/js/game/jungle-run/collectible-manager.js",
    "hash": "fbfcd6a88b34",
    "bytes": 3932
@@ -246,8 +256,13 @@
   },
   {
    "url": "/js/game/jungle-run/config.js",
-   "hash": "0c9a7d5d0fde",
-   "bytes": 7515
+   "hash": "e30d166fdf74",
+   "bytes": 7805
+  },
+  {
+   "url": "/js/game/jungle-run/daily-goals.js",
+   "hash": "26632506b3cf",
+   "bytes": 4066
   },
   {
    "url": "/js/game/jungle-run/debug-panel.js",
@@ -265,6 +280,21 @@
    "bytes": 8709
   },
   {
+   "url": "/js/game/jungle-run/fact-cards.js",
+   "hash": "13b94cc52ba7",
+   "bytes": 2999
+  },
+  {
+   "url": "/js/game/jungle-run/family-match.js",
+   "hash": "901aa9032d87",
+   "bytes": 2562
+  },
+  {
+   "url": "/js/game/jungle-run/family-ui.js",
+   "hash": "0737f4bf7795",
+   "bytes": 4868
+  },
+  {
    "url": "/js/game/jungle-run/free-plays.js",
    "hash": "7291dd24c6b9",
    "bytes": 2378
@@ -276,18 +306,18 @@
   },
   {
    "url": "/js/game/jungle-run/game-manager.js",
-   "hash": "bab09705c46e",
-   "bytes": 53958
+   "hash": "f5e8be1c44e7",
+   "bytes": 61634
   },
   {
    "url": "/js/game/jungle-run/hud.js",
-   "hash": "b7a391bb9b42",
-   "bytes": 6126
+   "hash": "459cd8ff43bd",
+   "bytes": 7898
   },
   {
    "url": "/js/game/jungle-run/i18n.js",
-   "hash": "b88ccd836d2e",
-   "bytes": 51491
+   "hash": "bb6883851791",
+   "bytes": 65976
   },
   {
    "url": "/js/game/jungle-run/native-core.js",
@@ -301,8 +331,8 @@
   },
   {
    "url": "/js/game/jungle-run/obstacle-manager.js",
-   "hash": "d145188a1a91",
-   "bytes": 3014
+   "hash": "2336cffc84ac",
+   "bytes": 5330
   },
   {
    "url": "/js/game/jungle-run/package.json",
@@ -311,8 +341,8 @@
   },
   {
    "url": "/js/game/jungle-run/player-controller.js",
-   "hash": "036b11a926cc",
-   "bytes": 7326
+   "hash": "d69a09067ac0",
+   "bytes": 7715
   },
   {
    "url": "/js/game/jungle-run/powerup-manager.js",
@@ -320,9 +350,19 @@
    "bytes": 2846
   },
   {
+   "url": "/js/game/jungle-run/practice.js",
+   "hash": "08717da8db17",
+   "bytes": 3509
+  },
+  {
    "url": "/js/game/jungle-run/profile.js",
-   "hash": "4dbcf17139de",
-   "bytes": 4945
+   "hash": "503bcb2120a0",
+   "bytes": 6399
+  },
+  {
+   "url": "/js/game/jungle-run/progress-sync.js",
+   "hash": "f2f6c5d0c071",
+   "bytes": 3796
   },
   {
    "url": "/js/game/jungle-run/question-banks.js",
@@ -331,23 +371,33 @@
   },
   {
    "url": "/js/game/jungle-run/question-generator.js",
-   "hash": "ff726c76f0f5",
-   "bytes": 8067
+   "hash": "14e8ccaba814",
+   "bytes": 8272
   },
   {
    "url": "/js/game/jungle-run/question-i18n.js",
-   "hash": "fefe5b3a986c",
-   "bytes": 10295
+   "hash": "bac403748455",
+   "bytes": 10568
   },
   {
    "url": "/js/game/jungle-run/question-manager.js",
-   "hash": "a44b4bab8090",
-   "bytes": 12924
+   "hash": "6a1841ea685c",
+   "bytes": 14437
+  },
+  {
+   "url": "/js/game/jungle-run/question-more.js",
+   "hash": "0bb0160f058d",
+   "bytes": 37223
   },
   {
    "url": "/js/game/jungle-run/question-reading.js",
    "hash": "65f65489f98a",
    "bytes": 1293
+  },
+  {
+   "url": "/js/game/jungle-run/question-science.js",
+   "hash": "b2f52eb0dec2",
+   "bytes": 69461
   },
   {
    "url": "/js/game/jungle-run/question-service.js",
@@ -376,13 +426,13 @@
   },
   {
    "url": "/js/game/jungle-run/spawn-director.js",
-   "hash": "5e777091e06f",
-   "bytes": 2882
+   "hash": "8e6125c37811",
+   "bytes": 4191
   },
   {
    "url": "/js/game/jungle-run/speech.js",
-   "hash": "28c691ec2fd2",
-   "bytes": 812
+   "hash": "842599a77767",
+   "bytes": 825
   },
   {
    "url": "/js/game/jungle-run/teacher-brain.js",
@@ -391,8 +441,8 @@
   },
   {
    "url": "/js/game/jungle-run/teacher-manager.js",
-   "hash": "50486e414586",
-   "bytes": 17828
+   "hash": "3871350b5df4",
+   "bytes": 18466
   },
   {
    "url": "/js/game/jungle-run/textures.js",
@@ -401,7 +451,7 @@
   },
   {
    "url": "/js/game/jungle-run/track-manager.js",
-   "hash": "818cbf27b04c",
+   "hash": "ab7b9bff56fe",
    "bytes": 5894
   },
   {
@@ -431,8 +481,8 @@
   },
   {
    "url": "/js/game/jungle/prop-library.js",
-   "hash": "d333e56879b6",
-   "bytes": 1832
+   "hash": "99eaea4dd641",
+   "bytes": 2096
   },
   {
    "url": "/js/game/learning/mission-system.js",
@@ -451,8 +501,8 @@
   },
   {
    "url": "/js/home-3d.js",
-   "hash": "eda23b717645",
-   "bytes": 26945
+   "hash": "21d343dfabee",
+   "bytes": 27202
   },
   {
    "url": "/js/i18n.js",
@@ -461,8 +511,8 @@
   },
   {
    "url": "/js/jungle-local-preview.js",
-   "hash": "a5bd21a07357",
-   "bytes": 18692
+   "hash": "493e42bfd2e8",
+   "bytes": 26401
   },
   {
    "url": "/js/jungle-runner.js",
@@ -506,8 +556,8 @@
   },
   {
    "url": "/js/site-nav.js",
-   "hash": "1e3d7b426ef8",
-   "bytes": 2344
+   "hash": "797cd988696c",
+   "bytes": 2519
   },
   {
    "url": "/jungle-game.html",
@@ -516,23 +566,23 @@
   },
   {
    "url": "/jungle-local-preview.html",
-   "hash": "046e89ae29d4",
-   "bytes": 8141
+   "hash": "de2b77c6ee29",
+   "bytes": 9186
   },
   {
    "url": "/locales/en.json",
-   "hash": "044922acd8e9",
-   "bytes": 5340
+   "hash": "8963ac75cf62",
+   "bytes": 5633
   },
   {
    "url": "/locales/hi.json",
-   "hash": "fbd1b2de07d4",
-   "bytes": 9071
+   "hash": "f9287a16ee93",
+   "bytes": 9575
   },
   {
    "url": "/locales/mr.json",
-   "hash": "e3854addb082",
-   "bytes": 8884
+   "hash": "b88fc96b42bc",
+   "bytes": 9389
   },
   {
    "url": "/manifest.webmanifest",
@@ -551,8 +601,8 @@
   },
   {
    "url": "/parent-dashboard.html",
-   "hash": "8d90c7bfb284",
-   "bytes": 20856
+   "hash": "da2886c0ec87",
+   "bytes": 22526
   },
   {
    "url": "/parent.html",
@@ -566,8 +616,8 @@
   },
   {
    "url": "/profile-setup.html",
-   "hash": "765ba8137272",
-   "bytes": 9185
+   "hash": "6f8acde35136",
+   "bytes": 9215
   },
   {
    "url": "/realworld-missions.html",
@@ -591,8 +641,8 @@
   },
   {
    "url": "/tasks.html",
-   "hash": "2e7513ba14d3",
-   "bytes": 4445
+   "hash": "2208b30eddb4",
+   "bytes": 4449
   },
   {
    "url": "/wasm/lq_core.wasm",
@@ -601,13 +651,13 @@
   },
   {
    "url": "/world-jungle.html",
-   "hash": "f059e2636717",
-   "bytes": 7292
+   "hash": "291827a829f3",
+   "bytes": 7328
   },
   {
    "url": "/world-maths_kingdom.html",
-   "hash": "f679fcd718af",
-   "bytes": 8282
+   "hash": "07af8de87c5f",
+   "bytes": 8318
   },
   {
    "url": "/vendor/three-addons/environments/RoomEnvironment.js",
@@ -646,85 +696,85 @@
   },
   {
    "url": "/",
-   "hash": "e77db0ba5e44",
-   "bytes": 10634
+   "hash": "7ca12301ba4a",
+   "bytes": 10635
   }
  ],
  "offlinePack": [
   {
    "url": "/assets/jungle/runtime/Boy_Final_Animated.rt.glb",
-   "hash": "42d2f2d18d90",
-   "bytes": 6281116
+   "hash": "d0526b71acef",
+   "bytes": 3917768
   },
   {
    "url": "/assets/jungle/runtime/Bridge.lod.rt.glb",
-   "hash": "764902abf907",
-   "bytes": 1939244
+   "hash": "90c9c6bd20c4",
+   "bytes": 65596
   },
   {
    "url": "/assets/jungle/runtime/Bridge.rt.glb",
-   "hash": "93bf0c9f2f30",
-   "bytes": 2003340
+   "hash": "69931b29ca27",
+   "bytes": 1739164
   },
   {
    "url": "/assets/jungle/runtime/Coin.rt.glb",
-   "hash": "255951adc059",
-   "bytes": 329088
+   "hash": "1d35e8f5ce82",
+   "bytes": 289872
   },
   {
    "url": "/assets/jungle/runtime/Girl_Mia_Animated.rt.glb",
-   "hash": "39f7163a604f",
-   "bytes": 21052656
+   "hash": "4739ae5e3ae5",
+   "bytes": 9077608
   },
   {
    "url": "/assets/jungle/runtime/Golden_Enigma.rt.glb",
-   "hash": "0ec33864cc7a",
-   "bytes": 1539948
+   "hash": "cfbafb11a836",
+   "bytes": 1325736
   },
   {
    "url": "/assets/jungle/runtime/Stone_Sanctua.lod.rt.glb",
-   "hash": "242cb037f6ab",
-   "bytes": 2376140
+   "hash": "c0b852082fc4",
+   "bytes": 69604
   },
   {
    "url": "/assets/jungle/runtime/Stone_Sanctua.rt.glb",
-   "hash": "272d867fa4b3",
-   "bytes": 2477804
+   "hash": "ba9018095d41",
+   "bytes": 1921512
   },
   {
    "url": "/assets/jungle/runtime/bush_cluster.lod.rt.glb",
-   "hash": "2ea9a3d37c87",
-   "bytes": 2334756
+   "hash": "5d12f1a10f02",
+   "bytes": 47212
   },
   {
    "url": "/assets/jungle/runtime/bush_cluster.rt.glb",
-   "hash": "4853f68dfedc",
-   "bytes": 2468772
+   "hash": "f6872575e458",
+   "bytes": 1807948
   },
   {
    "url": "/assets/jungle/runtime/jungle_temple_tourch.lod.rt.glb",
-   "hash": "f2b5c2c42023",
-   "bytes": 987044
+   "hash": "545bb2d9c018",
+   "bytes": 94260
   },
   {
    "url": "/assets/jungle/runtime/jungle_temple_tourch.rt.glb",
-   "hash": "8115bcee91d4",
-   "bytes": 1078464
+   "hash": "a7bce9f1e050",
+   "bytes": 850464
   },
   {
    "url": "/assets/jungle/runtime/question_board.rt.glb",
-   "hash": "b59bf23c00a9",
-   "bytes": 3355192
+   "hash": "770d76c71eea",
+   "bytes": 2739096
   },
   {
    "url": "/assets/jungle/runtime/tree.lod.rt.glb",
-   "hash": "bb236879827e",
-   "bytes": 3284284
+   "hash": "8abc1cfb8a36",
+   "bytes": 52604
   },
   {
    "url": "/assets/jungle/runtime/tree.rt.glb",
-   "hash": "e4be9f1e4c43",
-   "bytes": 3404932
+   "hash": "34720cc59c4f",
+   "bytes": 2809352
   }
  ]
 }

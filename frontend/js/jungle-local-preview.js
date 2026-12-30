@@ -3,6 +3,12 @@ import { GameManager } from "./game/jungle-run/game-manager.js";
 import { QUALITY } from "./game/jungle-run/config.js";
 import { SUBJECTS, TRAILS } from "./game/jungle-run/profile.js";
 import { ACHIEVEMENTS } from "./game/jungle-run/achievements.js";
+import { AGES, AGE_IDS, ageGroupFor } from "./game/jungle-run/age-groups.js";
+import { greeting, afterRun, react } from "./game/jungle-run/coach.js";
+import { CardsUi } from "./game/jungle-run/fact-cards.js";
+import { FamilyUi } from "./game/jungle-run/family-ui.js";
+import { challengeCode } from "./game/jungle-run/family-match.js";
+import { signedInChild } from "./game/jungle-run/progress-sync.js";
 import { buildReport } from "./game/jungle-run/report.js";
 import { i18n, t, LANGS } from "./game/jungle-run/i18n.js";
 
@@ -55,6 +61,59 @@ async function main() {
 
   // ---- Settings & rewards (menu) -----------------------------------------------------------------------------------
   const settingsBody = $("settingsBody");
+  /* ---- who is playing: six age groups ---- */
+  const renderAges = () => { const row = $("ageRow"), cur = game.profile.settings.age; row.replaceChildren(...AGE_IDS.map((id) => { const b = document.createElement("button"); b.type = "button"; b.dataset.age = id; b.className = `agebtn ${id === cur ? "on" : ""}`; b.setAttribute("aria-pressed", String(id === cur)); const i = document.createElement("i"); i.textContent = AGES[id].icon; b.append(i, AGES[id].label); return b; })); };
+  let agePicked = false;                                   // chosen by hand on this page: a slow answer from the server must not change it back
+  $("ageRow").addEventListener("click", (e) => { const b = e.target.closest("[data-age]"); if (!b) return; agePicked = true; game.audio.play("click"); if (b.dataset.age !== game.profile.settings.age || !game.profile.settings.ageChosen) game.setAge(b.dataset.age); });
+  // A child who signed in for the first time on this device gets the group of the age in the profile; the choice on the screen always wins afterwards.
+  const ageFromAccount = async () => {
+    const me = signedInChild(localStorage); if (!me || game.sandbox || game.profile.settings.ageChild === me.id) return;
+    try { const r = await fetch(`${window.LQ_CONFIG?.apiBase || ""}/api/child/me`, { headers: { Authorization: `Bearer ${me.token}` } }); if (!r.ok) return; const age = (await r.json())?.child?.age; if (age && game.state === "menu") { if (!agePicked) game.setAge(ageGroupFor(age)); game.profile.set("ageChild", me.id); } } catch { /* offline: next time */ }
+  };
+  /* ---- the coach: a greeting on the start screen, a talk after the run; the answers really change the game ---- */
+  const bubble = (box, text, buttons = []) => {
+    box.replaceChildren(); box.hidden = !text; if (!text) return; const face = document.createElement("span"); face.className = "cface"; face.textContent = "\u{1F393}"; const p = document.createElement("p"); p.textContent = text; p.setAttribute("role", "status"); box.append(face, p);
+    if (buttons.length) { const r = document.createElement("div"); r.className = "creplies"; for (const [label, fn] of buttons) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", () => { game.audio.play("click"); fn(); }); r.append(b); } box.append(r); }
+  };
+  const coachMenu = () => {
+    const d = game.profile.data, g = greeting({ age: d.settings.age, lang: i18n.lang, games: d.games, best: d.best, practice: d.practice.length });
+    bubble($("coachMenu"), g.text, g.replies.map((id) => [t(`coach.${id}`), () => game.requestStart({ mode: id === "practise" ? "practice" : "run" })]));
+  };
+  let lastRun = null;
+  const coachOver = (done = "") => {
+    const box = $("coachOver"); if (!lastRun) { box.hidden = true; return; } const st = game.profile.settings;
+    if (done) { bubble(box, done); if (st.tts) game.speaker.speak(done); return; }
+    const c = afterRun({ age: st.age, lang: i18n.lang, right: lastRun.correct, total: lastRun.correct + lastRun.wrong, newBest: lastRun.newBest, games: game.profile.data.games });
+    bubble(box, [c.text, c.ask].filter(Boolean).join(" "), c.replies.map((id) => [t(`feel.${id}`), () => { const r = react({ age: st.age, lang: i18n.lang, reply: id, grade: st.grade, pace: st.pace }); game.profile.set("grade", r.grade); game.profile.set("pace", r.pace); lastRun.answered = r.text; coachOver(r.text); renderSettings(); }]));
+    if (st.tts) game.speaker.speak(c.text);
+  };
+  /* ---- family match, calm walk, challenge ---- */
+  const family = new FamilyUi(game); game.family = family;
+  $("familyBtn").addEventListener("click", () => { game.audio.play("click"); family.open(); });
+  $("calmBtn").addEventListener("click", () => { game.audio.play("click"); game.requestStart({ mode: "calm" }); });
+  $("labRunBtn").addEventListener("click", () => { game.audio.play("click"); game.requestStart({ mode: "lab" }); });
+  const cards = new CardsUi(game); const paintCards = () => { $("cardsBtn").textContent = t("menu.cards", { n: game.album.ids.length, m: game.album.total }); };
+  $("cardsBtn").addEventListener("click", () => { game.audio.play("click"); cards.open(); });
+  const paintChallenge = () => { const c = game.challenge, el = $("challengeLine"); el.hidden = !c || c.played; if (c && !c.played) el.textContent = t("ch.open", { n: c.score, r: c.correct }); };
+  const shareLink = () => { const base = window.LQ_CONFIG?.apiBase || location.origin; const path = window.LQ_CONFIG?.apiBase ? "/jungle-local-preview.html" : location.pathname; return `${base}${path}?challenge=${challengeCode(lastRun)}`; };
+  $("shareBtn").addEventListener("click", async () => {
+    if (!lastRun) return; const text = t("ch.text", { n: Math.floor(lastRun.score) }), url = shareLink();
+    try { if (navigator.share) { await navigator.share({ title: "LearnQuest", text, url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); game.hud.toast(t("ch.copied"), "good", 2600); $("shareBtn").textContent = `\u2705 ${t("ch.copied")}`; } catch { window.prompt(t("ch.share"), url); }
+  });
+  game.events.addEventListener("gameover", (e) => {
+    lastRun = { ...e.detail }; $("shareBtn").parentElement.hidden = lastRun.mode !== "run"; $("shareBtn").textContent = t("ch.share"); coachOver();
+    const c = lastRun.challenge, el = $("overChallenge"); el.hidden = !c; if (c) el.textContent = t(Math.floor(lastRun.score) > c.score ? "ch.won" : "ch.lost", { n: c.score, m: Math.floor(lastRun.score) });
+  });
+  game.events.addEventListener("menu", () => { coachMenu(); paintChallenge(); });
+  game.events.addEventListener("age-changed", () => { renderAges(); coachMenu(); });
+  /* ---- today's three goals: on the start screen and on the result screen ---- */
+  const renderDaily = () => {
+    const goals = game.daily.view(), streak = game.daily.streak, all = goals.every((g) => g.done);
+    const html = `<h3>${t(all ? "goal.allDone" : "goal.title")}${streak > 1 ? ` <span class="dstreak">\u{1F525} ${t("goal.streak", { n: streak })}</span>` : ""}</h3>`
+      + goals.map((g) => `<div class="goal ${g.done ? "done" : ""}"><span class="gi">${g.done ? "\u2705" : g.icon}</span><span class="gt">${t(`goal.${g.id}`, { n: g.target })}</span><span class="gb"><i style="width:${Math.round(100 * g.value / g.target)}%"></i></span><b>${g.value}/${g.target}</b></div>`).join("");
+    for (const id of ["dailyBox", "overDaily"]) { const el = $(id); if (el) { el.innerHTML = html; el.hidden = false; } }
+  };
   const deviceHtml = () => {
     const d = game.deviceInfo(); const c = d.calibration;
     const row = (k, v) => `<tr><th>${t(k)}</th><td>${v}</td></tr>`;
@@ -83,21 +142,21 @@ async function main() {
   const advice = (r) => t(r.adviceKey, { ...r.adviceVars, subject: r.adviceVars.id ? t(`subj.${r.adviceVars.id}`) : "" });
   const reportHtml = () => {
     const r = buildReport(game.profile.data); const s = r.totals;
-    return `<div class="rep-advice">${advice(r)}</div>` + r.rows.map((x) => `<div class="rep-row"><span>${t(`subj.${x.id}`)}</span><span class="rep-bar"><i style="width:${x.accuracy ?? 0}%"></i></span><span>${x.accuracy == null ? "-" : x.accuracy + "%"} <small>(${x.total})</small></span></div>`).join("")
+    return `<div class="rep-advice">${advice(r)}</div>` + r.rows.filter((x) => x.total || game.profile.settings.subjects.includes(x.id)).map((x) => `<div class="rep-row"><span>${t(`subj.${x.id}`)}</span><span class="rep-bar"><i style="width:${x.accuracy ?? 0}%"></i></span><span>${x.accuracy == null ? "-" : x.accuracy + "%"} <small>(${x.total})</small></span></div>`).join("")
       + `<small>${t("rep.summary", { games: s.games, q: s.questions, acc: s.accuracy ?? "-", streak: s.bestStreak, best: s.best })}</small>`;
   };
   const printReport = () => {
     const r = buildReport(game.profile.data); const s = r.totals;
     $("printReport").innerHTML = `<h1>${t("pr.title")}</h1><p>${t("pr.line", { date: new Date().toLocaleDateString(), games: s.games, coins: s.coins, best: s.best, dist: s.bestDistance, ach: s.achievements })}</p>
-      <table><tr><th>${t("pr.subject")}</th><th>${t("pr.right")}</th><th>${t("pr.wrong")}</th><th>${t("pr.acc")}</th></tr>${r.rows.map((x) => `<tr><td>${t(`subj.${x.id}`)}</td><td>${x.right}</td><td>${x.wrong}</td><td>${x.accuracy == null ? "-" : x.accuracy + "%"}</td></tr>`).join("")}</table>
+      <table><tr><th>${t("pr.subject")}</th><th>${t("pr.right")}</th><th>${t("pr.wrong")}</th><th>${t("pr.acc")}</th></tr>${r.rows.filter((x) => x.total).map((x) => `<tr><td>${t(`subj.${x.id}`)}</td><td>${x.right}</td><td>${x.wrong}</td><td>${x.accuracy == null ? "-" : x.accuracy + "%"}</td></tr>`).join("")}</table>
       <p><b>${t("pr.advice")}:</b> ${advice(r)} ${r.strongestId ? t("pr.strong", { s: t(`subj.${r.strongestId}`) }) : ""}</p><p>${t("pr.overall", { q: s.questions, acc: s.accuracy ?? "-" })}</p>`;
     window.print();
   };
   const renderSettings = () => {
     const p = game.profile, st = p.settings, d = p.data; const unlocked = ACHIEVEMENTS.filter((a) => d.achievements[a.id]).length;
     settingsBody.innerHTML = `
-      <h4>${t("set.class")}</h4><div class="row">${[1, 2, 3].map((g) => `<button data-grade="${g}" class="${st.grade === g ? "on" : ""}">${t("set.grade", { n: g })}</button>`).join("")}</div>
-      <h4>${t("set.subjects")}</h4><div class="row">${Object.keys(SUBJECTS).map((id) => `<button data-subject="${id}" class="${st.subjects.includes(id) ? "on" : ""}">${t(`subj.${id}`)}</button>`).join("")}</div>
+      <h4>${t("set.class")}</h4><div class="row">${[1, 2, 3].map((g) => `<button data-grade="${g}" class="${st.grade === g ? "on" : ""}">${t(["little", "kids"].includes(st.age) ? "set.grade" : `set.diff${g}`, { n: g })}</button>`).join("")}</div>
+      <h4>${t("set.subjects")}</h4><div class="row">${AGES[st.age].subjects.map((id) => (AGES[st.age].must.includes(id) ? `<button data-must="${id}" class="on must" disabled>\u{1F512} ${t(`subj.${id}`)}</button>` : `<button data-subject="${id}" class="${st.subjects.includes(id) ? "on" : ""}">${t(`subj.${id}`)}</button>`)).join("")}</div>${AGES[st.age].must.length ? `<small class="mustnote">${t("set.must")}</small>` : ""}
       <h4>${t("set.help")}</h4>
       <label><input type="checkbox" data-opt="tts" ${st.tts ? "checked" : ""} ${game.speaker.supported ? "" : "disabled"} /> ${t("set.tts")} ${game.speaker.supported ? "" : t("set.tts.no")}</label>
       <label><input type="checkbox" data-opt="reducedMotion" ${game.reducedMotion ? "checked" : ""} /> ${t("set.motion")}</label>
@@ -130,17 +189,17 @@ async function main() {
     renderSettings();
   });
   settingsBody.addEventListener("change", (e) => { const o = e.target.dataset.opt; if (o) { game.setSetting(o, e.target.type === "checkbox" ? e.target.checked : e.target.value); renderSettings(); } });
-  game.events.addEventListener("profile-changed", renderSettings);
+  game.events.addEventListener("profile-changed", () => { renderSettings(); renderDaily(); renderAges(); paintCards(); });
 
   // ---- Language (English / Hindi / Marathi) --------------------------------------------------------------------------
   const paintLang = () => document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b.dataset.lang === i18n.lang));
   document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { game.audio.play("click"); game.setLanguage(b.dataset.lang); }));
   const paintQuality = () => { const rs = game.renderSizePx || {}; $("qualityBadge").textContent = t("menu.quality", { tier: t(`gfx.${game.qualityId}`), w: rs.w || "?", h: rs.h || "?" }); };
-  game.events.addEventListener("language-changed", () => { paintLang(); paintQuality(); renderSettings(); });
+  game.events.addEventListener("language-changed", () => { paintLang(); paintQuality(); renderSettings(); renderDaily(); coachMenu(); paintChallenge(); paintCards(); if (lastRun && game.state === "gameover") coachOver(lastRun.answered ? react({ age: game.profile.settings.age, lang: i18n.lang, reply: "ok" }).text : ""); });
   game.events.addEventListener("quality-changed", () => { paintQuality(); });
   game.events.addEventListener("graphics-changed", () => { paintQuality(); renderSettings(); });
   window.addEventListener("resize", paintQuality);
-  i18n.apply(document); paintLang(); paintQuality(); renderSettings();
+  i18n.apply(document); paintLang(); paintQuality(); renderSettings(); renderDaily(); renderAges(); coachMenu(); paintChallenge(); paintCards(); ageFromAccount();
   window.addEventListener("lq-pwa", () => renderSettings()); refreshOffline();
   const fs = $("fsBtn"); if (fs && game.lifecycle?.fullscreenAvailable && !(window.LQ_PLATFORM && window.LQ_PLATFORM.phone)) { fs.hidden = false; fs.addEventListener("click", () => game.lifecycle.toggleFullscreen()); }
 

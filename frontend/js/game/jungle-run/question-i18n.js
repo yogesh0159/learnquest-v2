@@ -3,6 +3,8 @@
  * (prompts such as "Which is the BIGGEST?", explanations, and the spoken text) is localised here from the question's `meta`.
  * Science facts and spelling words are English-language content and stay in English on purpose.
  */
+import { localizeMore } from "./question-more.js";
+
 function localizeBase(q, t, lang = "en") {
   const base = { text: q.text, explanation: q.explanation, spoken: q.spoken || q.text };
   if (lang === "en" || !q.meta) return base;
@@ -60,6 +62,7 @@ const STORY = {
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ""));
 
 export function localizeQuestion(q, t, lang = "en") {
+  const more = localizeMore(q, lang); if (more) return { ...more, story: `${more.icon} ${more.story || more.text}`, spokenStory: more.spoken };      // the subjects of question-more.js already tell their own little story
   const res = localizeBase(q, t, lang); const m = q.meta || {}; const S = STORY[lang] || STORY.en;
   const kind = m.kind === "add" || m.kind === "sub" || m.kind === "mul" ? m.kind : m.kind === "compare" ? (m.big ? "compare_big" : "compare_small") : m.kind === "pattern" ? "pattern" : m.kind === "shapes" ? "shapes" : m.kind === "spelling" ? "spelling" : "science";
   const list = S[kind] || STORY.en[kind]; const pick = list[(Math.abs(m.a | 0) + Math.abs(m.b | 0) + Math.abs(m.next | 0) + Math.abs(m.step | 0) + (q.text || "").length) % list.length];

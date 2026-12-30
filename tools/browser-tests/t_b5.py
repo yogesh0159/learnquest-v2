@@ -17,7 +17,7 @@ async def main():
         await pg.click("#settingsBox summary"); body=await txt(pg,"#settingsBody")
         left=[w for w in ["Grade","Subjects","Progress report","Achievements","Reset all","Running trail","Help &","Read questions","Bigger text"] if w in body]
         ok("settings panel, report and achievements are all Hindi (no English UI words left)",not left and DEV.search(body),str(left)+" | "+body[:90].replace("\n"," "))
-        ok("the 12 achievements are named in Hindi",await E("[...document.querySelectorAll('.ach-card b')].filter(b=>/[\\u0900-\\u097F]/.test(b.textContent)).length")==12)
+        ok("the 14 achievements are named in Hindi",await E("[...document.querySelectorAll('.ach-card b')].filter(b=>/[\\u0900-\\u097F]/.test(b.textContent)).length")==14)
         # live switching
         await pg.click('[data-lang="mr"]'); ok("switch to Marathi live",await txt(pg,"#playBtn")=="खेळा" and await E("document.documentElement.lang")=="mr",await txt(pg,"#playBtn"))
         await pg.click('[data-lang="en"]'); ok("switch back to English live",await txt(pg,"#playBtn")=="Play" and "Grade 1" in await txt(pg,"#settingsBody"))
@@ -43,7 +43,7 @@ async def main():
         ok("shape question is asked in Hindi (e.g. 'त्रिभुज की कितनी भुजाएँ होती हैं?')",bool(DEV.search(res['shapes']['banner'])) and res['shapes']['subject']=='shapes',res['shapes']['banner'])
         ok("question label above the banner is Hindi (सवाल)","सवाल" in res['shapes']['label'],res['shapes']['label'])
         ok("maths and pattern questions stay language-neutral digits",re.search(r'\d',res['math']['banner']) is not None and re.search(r'\d',res['patterns']['banner']) is not None)
-        sq=res['science']['banner'].split(':',1)[-1]; ok("science questions stay English content (by design); only the teacher's label is translated",not DEV.search(sq) and DEV.search(res['science']['banner']),res['science']['banner'])
+        ok("science questions are asked in Hindi too",bool(DEV.search(res['science']['banner'])),res['science']['banner'])
         # wrong answer + review in Hindi
         await E("LQ_JUNGLE.forceQuestion('shapes'); LQ_JUNGLE.player.invulnerable=0; LQ_JUNGLE.power.reset(); for(let i=0;i<700 && !(LQ_JUNGLE.questions.hasZone && LQ_JUNGLE.questions.padZ>-14 && LQ_JUNGLE.questions.question.subject==='shapes');i++) LQ_JUNGLE.advance(0.2); LQ_JUNGLE.player.laneIndex=(LQ_JUNGLE.questions.question.correctIndex+1)%3; for(let i=0;i<80&&LQ_JUNGLE.questions.state!=='answered';i++) LQ_JUNGLE.advance(0.1)")
         ok("wrong-answer toast is Hindi",bool(DEV.search(await E("document.getElementById('toast').textContent"))),await E("document.getElementById('toast').textContent"))

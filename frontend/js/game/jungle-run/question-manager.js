@@ -3,6 +3,9 @@ import { ASSET_REGISTRY, LANES, QUESTIONS } from "./config.js";
 import { generateQuestion, levelForProgress, pickSubject } from "./question-generator.js";
 import { i18n, t } from "./i18n.js";
 import { localizeQuestion } from "./question-i18n.js";
+import { practiceKey } from "./practice.js";
+import { optionText } from "./question-more.js";
+import { mustSubject } from "./age-groups.js";
 import { seededFor, range } from "./rng.js";
 
 const LANE_COLORS = ["#2f9bff", "#2fbf6a", "#ff9a2f"];
@@ -40,8 +43,8 @@ export function fitText(g, text, maxW, size, minSize, family = FONT) {
  * and the three answers are also laid on the road, one per lane. Running through a lane answers.
  */
 export class QuestionManager {
-  constructor({ scene, assets, track, runSeed = 1, logger = console, getConfig = () => ({ subjects: ["math"], grade: 1 }) }) {
-    this.getConfig = getConfig; this.lastSubject = "";
+  constructor({ scene, assets, track, runSeed = 1, logger = console, getConfig = () => ({ subjects: ["math"], grade: 1 }), getPractice = () => null }) {
+    this.getConfig = getConfig; this.getPractice = getPractice; this.recent = []; this.texts = new Set(); this.lastSubject = "";
     this.scene = scene; this.assets = assets; this.track = track; this.logger = logger; this.runSeed = runSeed;
     this.state = "idle"; this.question = null; this.seg = null; this.nextIndex = QUESTIONS.firstSegment;
     this.correctCount = 0; this.asked = 0; this.lastText = ""; this.listeners = {};
@@ -93,7 +96,8 @@ export class QuestionManager {
     }
   }
 
-  _drawPad(i, label, mode = "idle") {
+  _drawPad(i, rawLabel, mode = "idle") {
+    const label = optionText(this.question, rawLabel, i18n.lang);
     const { canvas: c, tex } = this.pads[i]; const g = c.getContext("2d"); g.clearRect(0, 0, 256, 256);
     const col = mode === "right" ? "#25c05a" : mode === "wrong" ? "#e5483f" : LANE_COLORS[i];
     g.fillStyle = "rgba(20,30,20,.55)"; g.beginPath(); g.arc(128, 128, 118, 0, 7); g.fill();
@@ -111,7 +115,7 @@ export class QuestionManager {
     if (!q) { this.tex.needsUpdate = true; return; }
     g.textAlign = "center"; g.textBaseline = "middle";
     const loc = localizeQuestion(q, t, i18n.lang);
-    const title = result ? (result.correct ? t("board.correct") + "  " + loc.explanation : t("board.oops") + "  " + loc.explanation) : loc.text;
+    const title = result ? (result.correct ? t("board.correct") + "  " + (loc.short || loc.explanation) : t("board.oops") + "  " + (loc.short || loc.explanation)) : loc.text;
     const tf = fitText(g, title, W * 0.76, result ? 120 : 210, 70);
     g.font = `800 ${tf.size}px ${FONT}`; g.lineJoin = "round"; g.lineWidth = Math.max(10, tf.size * 0.1); g.strokeStyle = "#2c1a0a";
     g.fillStyle = result ? (result.correct ? "#9bffb0" : "#ffb4a8") : "#fff2bd";
@@ -126,7 +130,7 @@ export class QuestionManager {
       g.fillStyle = fill; roundRect(g, cx - w / 2, y - h / 2, w, h, 44); g.fill();
       g.lineWidth = 10; g.strokeStyle = "#fff6"; g.stroke();
       drawShape(g, i, cx - w / 2 + 38, y - h / 2 + 38, 17, "rgba(255,255,255,.95)");
-      const lf = fitText(g, o.label, w - 50, 150, 52); g.fillStyle = "#fff"; g.font = `800 ${lf.size}px ${FONT}`;
+      const lf = fitText(g, optionText(q, o.label, i18n.lang), w - 50, 150, 40); g.fillStyle = "#fff"; g.font = `800 ${lf.size}px ${FONT}`;
       g.lineWidth = 12; g.strokeStyle = "rgba(0,0,0,.45)";
       lf.lines.forEach((ln, k) => { const yy = y + 8 + (k - (lf.lines.length - 1) / 2) * lf.size * 0.92; g.strokeText(ln, cx, yy); g.fillText(ln, cx, yy); });
     });
@@ -137,9 +141,13 @@ export class QuestionManager {
     if (this.held || seg.index !== this.nextIndex || this.seg) return;
     this.seg = seg; this.state = "approach"; this.asked++;
     const rng = seededFor(this.runSeed, seg.index + 31337);
-    const cfg = this.getConfig(); const subject = pickSubject(rng, cfg.subjects, this.lastSubject); this.lastSubject = subject;
-    this.question = generateQuestion({ subject, level: levelForProgress(this.correctCount, cfg.grade), rng, avoidText: this.lastText });
-    this.lastText = this.question.text;
+    // Compulsory subjects (science and technology at school age) have fixed boards; the others are filled from the subjects that were chosen.
+    const cfg = this.getConfig(), must = mustSubject(cfg.must, this.asked, this.runSeed); const free = cfg.subjects.filter((s) => !cfg.must?.includes(s));
+    const subject = must || pickSubject(rng, free.length ? free : cfg.subjects, this.lastSubject);
+    // a question the child got wrong before comes back now and then (practice.js); otherwise a new one
+    this.question = (must ? null : this.getPractice({ rng, asked: this.asked, subjects: cfg.subjects, grade: cfg.grade, recent: this.recent })) || generateQuestion({ subject, level: levelForProgress(this.correctCount, cfg.grade, cfg.cap), rng, avoidText: this.texts, age: cfg.age });
+    this.lastSubject = this.question.subject; this.recent = [...this.recent, practiceKey(this.question)].slice(-2);
+    this.lastText = this.question.text; this.texts.add(this.lastText); if (this.texts.size > 12) this.texts.delete(this.texts.values().next().value);       // no question twice within a dozen boards
     this.question.options.forEach((o, i) => this._drawPad(i, o.label));
     this.draw(); this.group.visible = true; this.feedback = null; this.announced = false;
     this.logger.info?.(`[LearnQuest] Question zone on segment ${seg.index} (${subject}): ${this.question.text}  options ${this.question.options.map((o) => o.label).join(" / ")}`);
@@ -158,6 +166,8 @@ export class QuestionManager {
     this._emit("zone-end");
   }
 
+  /** The language was switched while a board is up. */
+  relabel() { if (this.question) { this.draw(this.feedback); this.question.options.forEach((o, i) => this._drawPad(i, o.label, !this.feedback ? "idle" : i === this.question.correctIndex ? "right" : i === this.feedback.laneIndex ? "wrong" : "idle")); } }
   /** Tutorial: no question board until released; the next one then appears a few tiles ahead. */
   hold(on) {
     this.held = !!on;
@@ -202,6 +212,6 @@ export class QuestionManager {
   reset(seed) {
     this.runSeed = seed; this.held = false; this.state = "idle"; this.seg = null; this.question = null; this.group.visible = false;
     this.track.reserved.clear(); this.nextIndex = QUESTIONS.firstSegment; this.track.reserved.add(this.nextIndex);
-    this.correctCount = 0; this.asked = 0; this.lastText = ""; this.lastSubject = ""; this.feedback = null;
+    this.correctCount = 0; this.asked = 0; this.lastText = ""; this.lastSubject = ""; this.recent = []; this.texts = new Set(); this.feedback = null;
   }
 }

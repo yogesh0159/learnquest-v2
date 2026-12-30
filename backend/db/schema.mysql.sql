@@ -278,3 +278,32 @@ CREATE TABLE IF NOT EXISTS mission_attempts (
   UNIQUE KEY uq_mission_step_attempt (session_id, step_index, attempt_number),
   INDEX idx_mission_attempts_child (child_id, mission_id, skill)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Main 3D game (Jungle Run): runs a signed-in child finished, for the parent dashboard (routes/jungle-runs.js)
+CREATE TABLE IF NOT EXISTS jungle_runs (
+  id VARCHAR(64) PRIMARY KEY,
+  child_id VARCHAR(64) NOT NULL,
+  client_run_id VARCHAR(64) NOT NULL,
+  score INT NOT NULL DEFAULT 0,
+  distance INT NOT NULL DEFAULT 0,
+  coins INT NOT NULL DEFAULT 0,
+  correct INT NOT NULL DEFAULT 0,
+  attempted INT NOT NULL DEFAULT 0,
+  best_streak INT NOT NULL DEFAULT 0,
+  grade INT NOT NULL DEFAULT 1,
+  duration_seconds INT NOT NULL DEFAULT 0,
+  played_on DATE NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_jungle_run_child FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_jungle_run (child_id, client_run_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS jungle_subject_stats (
+  id VARCHAR(64) PRIMARY KEY,
+  child_id VARCHAR(64) NOT NULL,
+  subject VARCHAR(32) NOT NULL,
+  correct INT NOT NULL DEFAULT 0,
+  attempted INT NOT NULL DEFAULT 0,
+  CONSTRAINT fk_jungle_subject_child FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_jungle_subject (child_id, subject)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

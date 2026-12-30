@@ -2,7 +2,7 @@
   "app_name": "LearnQuest",
   "nav_home": "Home",
   "home_hero_title": "Run the jungle. Learn as you play.",
-  "home_hero_sub": "A 3D running game where every right answer opens the path. Maths, spelling, science and more, in English, Hindi and Marathi.",
+  "home_hero_sub": "A 3D running game for the whole family, where every right answer opens the path. In English, Hindi and Marathi.",
   "home_cta_child": "I'm a Kid — Let's Play!",
   "home_cta_parent": "Parents: log in or sign up",
   "home_feature_1_title": "Real Games",
@@ -112,5 +112,12 @@
   "delete_wrong_password": "That password is not correct.",
   "delete_cancel": "Cancel",
   "privacy_policy_link": "Privacy policy",
-  "delete_account_link": "Delete my account"
+  "delete_account_link": "Delete my account",
+  "parent_child_id": "Child ID for signing in",
+  "jr_runs": "Runs",
+  "jr_right": "{a} of {b} right",
+  "jr_best": "Best score",
+  "jr_minutes": "Minutes played",
+  "jr_empty": "No runs yet. When your child signs in and plays Jungle Run, every run shows up here.",
+  "child_login_other": "Somebody else"
 }

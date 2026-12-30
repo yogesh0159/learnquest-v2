@@ -124,3 +124,33 @@ This project uses runner mechanics inspired by the general endless-runner genre.
 - [x] Dashboard shows per-world unlock state and completion progress
 - [x] Jungle boss result links directly into the newly unlocked Maths Kingdom
 - [x] Backend remains schema-compatible with the existing Railway MySQL database
+
+## Game upgrade (December 2026)
+
+- **Faster start:** 3D models 54.9 MB -> 26.8 MB, same triangles and textures (`tools/asset-pipeline/slim.mjs`). First load: boy 34 -> 15 MB, girl 55 -> 21 MB.
+- **Answers in the question banner** in lane order, with lane colours and shapes; the lane the runner is in is marked.
+- **Practice box** (`practice.js`): a wrong question comes back on later boards and in later runs until it was answered right twice.
+- **Daily goals** (`daily-goals.js`): three goals a day, bonus coins, days in a row. English, Hindi, Marathi.
+- **Jungle Run is saved to the family account** (`progress-sync.js`, `POST /api/game/jungle-run`, tables `jungle_runs` and `jungle_subject_stats`, created automatically at server start). Runs played offline are sent later. No XP or shop coins: the numbers come from the device.
+- **Controls:** a swipe acts while the finger is still moving; a jump pressed just before landing is kept.
+- **Parent dashboard:** Jungle Run card, Child ID, and "this week" now means the last 7 calendar days.
+- **Child login:** children tap their picture on a device they used before; the PIN is still asked.
+- **Fixed:** gaps between road tiles, sunken trees in the level runner, menu bar covering the page header on phones, Log Out off the screen, unreadable title in the level runner, names and task titles shown as plain text.
+- **CI** also runs the game, native, platform and offline-list tests.
+
+### For every age (December 2026)
+
+- **Age groups** (`age-groups.js`): 4-6, 7-9, 10-12, 13-17, 18-59, 60+. Each has its own speed, obstacles, subjects, question level, reading time and text size. 7-9 is the game as it was before. A signed-in child gets the group of the age in the profile once.
+- **Eight more subjects in English, Hindi and Marathi** (`question-more.js`): counting, big and small, money, time, percent, everyday planning, life and safety, rights and everyday India. One line adds a question to a bank.
+- **Coach** (`coach.js`): talks in the style of the age group, asks how the run felt and changes the difficulty. Fixed sentences, no AI, nothing leaves the device.
+- **Family match** (`family-match.js`, `family-ui.js`): 2-4 players on one phone, same track, questions of the own age. Not saved to any account.
+- **Challenge a friend:** a link with the track number and the score only.
+- **Calm walk and practice run:** no obstacles, no hearts, 10 questions (or the ones that went wrong).
+- **Logs and arches** over all three lanes from 10 years on.
+
+### Science and technology (December 2026)
+
+- **Compulsory from 7 to 17:** `must` in `age-groups.js`. Questions 2, 5, 8 ... of a run belong to science and technology in turn; they cannot be switched off in Settings.
+- **88 questions that help in real life** in English, Hindi and Marathi, each with a tip (`question-science.js`): first aid and health, phone and money safety, home, consumer rights. Rule: no trivia.
+- **Life tips** (`fact-cards.js`): a right answer unlocks its fact in an album. **Science lab:** a run without obstacles, only these subjects.
+- **Everyday planning** instead of abstract puzzles: when to leave for the bus, next medicine time, electricity bill, fuel, mobile data, cheapest pack, recipe for more people.

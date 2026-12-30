@@ -88,7 +88,9 @@ export const ASSET_REGISTRY = Object.freeze({
     label: "Bridge / mossy stone road", critical: true,
     url: `${RT}/Bridge.rt.glb`, lodUrl: `${RT}/Bridge.lod.rt.glb`, source: "source_assets/3d/Bridge.glb",
     fallbackUrl: "/assets/jungle/path/Path_Straight_01.glb", fallbackFit: { mode: "box", size: [ROAD_WIDTH, 0.4, 12], yaw: 0, anchor: "bottom" },
-    fit: { mode: "box", size: [ROAD_WIDTH, JUNGLE_TRACK.height, JUNGLE_TRACK.length], yaw: Math.PI / 2, anchor: "bottom" },
+    // The stones of the model stop ~21 cm before both ends of its bounding box (measured by raycast), which left a plain 45 cm band across the
+    // road at every joint. The model is therefore laid 4 % longer than its 12 m slot: the stones meet, the slots stay exactly 12 m apart.
+    fit: { mode: "box", size: [ROAD_WIDTH, JUNGLE_TRACK.height, JUNGLE_TRACK.length * 1.04], yaw: Math.PI / 2, anchor: "bottom" },
     walkSurface: { raycast: true, fraction: JUNGLE_TRACK.surfaceOffset / JUNGLE_TRACK.height },
   },
   tree:  { label: "Jungle tree", url: `${RT}/tree.rt.glb`, lodUrl: `${RT}/tree.lod.rt.glb`, source: "source_assets/3d/tree.glb", fit: { mode: "height", value: 6.4, anchor: "bottom" } },

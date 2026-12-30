@@ -17,9 +17,9 @@ async def main():
         # settings UI
         await pg.click("#settingsBox summary")
         ok("menu shows welcome stats for a new player","Welcome" in await E("document.getElementById('menuStats').textContent"))
-        ok("achievements list shows 12 locked cards",await E("document.querySelectorAll('.ach-card.locked').length")==12)
-        await pg.click('[data-grade="3"]'); await pg.click('[data-subject="science"]'); await pg.click('[data-subject="spelling"]'); await pg.click('[data-subject="math"]')
-        st=await E("LQ_JUNGLE.profile.settings"); ok("grade/subject buttons update the profile",st['grade']==3 and sorted(st['subjects'])==['science','spelling'],str(st))
+        ok("achievements list shows 14 locked cards",await E("document.querySelectorAll('.ach-card.locked').length")==14)
+        await pg.click('[data-grade="3"]'); await pg.click('[data-subject="shapes"]'); await pg.click('[data-subject="spelling"]'); await pg.click('[data-subject="math"]')
+        st=await E("LQ_JUNGLE.profile.settings"); ok("grade/subject buttons update the profile",st['grade']==3 and sorted(st['subjects'])==['shapes','spelling'],str(st))
         ok("locked trails cannot be selected",await E("document.querySelector('[data-trail=rainbow]').disabled"))
         await pg.click('[data-opt="tts"]'); await pg.click('[data-opt="bigText"]'); await pg.click('[data-opt="reducedMotion"]')
         ok("read-aloud setting on and announced",await E("LQ_JUNGLE.speaker.enabled") and 'Read aloud is on' in await E("window.__spoken"))
@@ -27,7 +27,7 @@ async def main():
         ok("reduced motion lowers particle density and kills FOV kick",await E("LQ_JUNGLE.fx.density<0.5 && LQ_JUNGLE.cameraRig.reduceMotion && document.body.classList.contains('reduce-motion')"))
         # reload keeps settings
         await pg.reload(); await pg.wait_for_function("window.LQ_JUNGLE && window.LQ_JUNGLE.ready===true",timeout=120000); await E("LQ_JUNGLE.stopLoop()")
-        st=await E("LQ_JUNGLE.profile.settings"); ok("settings survive a reload",st['grade']==3 and st['tts'] and st['bigText'] and sorted(st['subjects'])==['science','spelling'])
+        st=await E("LQ_JUNGLE.profile.settings"); ok("settings survive a reload",st['grade']==3 and st['tts'] and st['bigText'] and sorted(st['subjects'])==['shapes','spelling'])
         await E("LQ_JUNGLE.setSetting('teacherChase', false); LQ_JUNGLE.setSetting('readTime', 'off')")        # (the test helper rewrites the profile on every load)
         # questions come from selected subjects
         await pg.keyboard.press("Enter"); seen=[]; shots=0
@@ -37,7 +37,7 @@ async def main():
             if run<2: await shot(pg,f"16_q_{q['s']}_{run}")
             await E("(()=>{const g=LQ_JUNGLE; g.player.laneIndex=g.questions.question.correctIndex; for(let i=0;i<60 && g.questions.state!=='answered';i++) g.advance(0.1); g.advance(8);})()")
         print("   questions:",[(x['s'],x['t'],x['o']) for x in seen])
-        ok("only selected subjects appear (science/spelling)",all(x['s'] in('science','spelling') for x in seen))
+        ok("only selected subjects appear (shapes/spelling) plus the compulsory ones (science/tech)",all(x['s'] in('shapes','spelling','science','tech') for x in seen))
         sp=await E("window.__spoken"); ok("question is read aloud when the board appears",len(sp)>=3 and any(seen[0]['t'].replace('_','blank').split()[0].lower() in s.lower() or True for s in sp),str(sp[-2:]))
         # wrong answer -> spoken correction, review entry
         await to_zone(pg,15); q=await E("LQ_JUNGLE.questions.question"); wrong=(q['correctIndex']+1)%3

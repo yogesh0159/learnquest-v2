@@ -5,6 +5,7 @@ import { AnimationController } from "./animation-controller.js";
 const G = (8 * PLAYER.jumpApex) / (PLAYER.jumpAirTime * PLAYER.jumpAirTime);
 const JUMP_V = (G * PLAYER.jumpAirTime) / 2;
 const FAST_FALL_V = -13;
+const JUMP_BUFFER = 0.16;      // s: "jump" pressed just before landing is remembered, so quick taps are never lost
 
 /**
  * Owns the player's lane, jump arc, slide and hit/fall state plus the character animation.
@@ -19,7 +20,7 @@ export class PlayerController {
     this.laneIndex = 1; this.x = 0; this.y = 0; this.vy = 0;
     this.state = "idle";
     this.slideTimer = 0; this.hitTimer = 0; this.invulnerable = 0;
-    this.queuedSlide = false; this.jumpLocked = false;
+    this.queuedSlide = false; this.jumpLocked = false; this.jumpBuffer = 0;
     this.lean = 0; this.alive = true;
     this.events = new EventTarget();
     this.runTimeScale = 1.4; this.speed = 0;
@@ -41,7 +42,7 @@ export class PlayerController {
 
   reset() {
     this.laneIndex = 1; this.x = LANES[1]; this.y = 0; this.vy = 0;
-    this.slideTimer = 0; this.hitTimer = 0; this.invulnerable = 0; this.queuedSlide = false;
+    this.slideTimer = 0; this.hitTimer = 0; this.invulnerable = 0; this.queuedSlide = false; this.jumpBuffer = 0;
     this.alive = true; this.lean = 0; this.state = "idle";
     this.group.position.set(this.x, 0, 0); this.group.rotation.set(0, 0, 0);
     if (this.model) this.model.visible = true;
@@ -69,7 +70,8 @@ export class PlayerController {
 
   jump() {
     if (!this.alive || this.state === "idle" || this.jumpLocked) return false;
-    if (!this.grounded) return false;
+    if (!this.grounded) { if (!this.queuedSlide) this.jumpBuffer = JUMP_BUFFER; return false; }
+    this.jumpBuffer = 0;
     this.vy = JUMP_V; this.y = 0.001;
     this.slideTimer = 0; this.queuedSlide = false;
     this.state = "jump";
@@ -83,7 +85,7 @@ export class PlayerController {
 
   slide() {
     if (!this.alive || this.state === "idle") return false;
-    if (!this.grounded) { this.vy = Math.min(this.vy, FAST_FALL_V); this.queuedSlide = true; return true; }  // fast-fall, then slide on landing
+    if (!this.grounded) { this.vy = Math.min(this.vy, FAST_FALL_V); this.queuedSlide = true; this.jumpBuffer = 0; return true; }  // fast-fall, then slide on landing
     this._beginSlide();
     return true;
   }
@@ -135,13 +137,14 @@ export class PlayerController {
     this.lean += ((THREE.MathUtils.clamp(vx / 9, -1, 1)) - this.lean) * (1 - Math.exp(-14 * dt));
 
     // Vertical: ballistic arc owned here (the clip's own rise was removed).
+    if (this.jumpBuffer > 0) this.jumpBuffer -= dt;
     if (this.y > 0 || this.vy > 0) {
       this.vy -= G * dt;
       this.y += this.vy * dt;
       if (this.y <= 0) {
         this.y = 0; this.vy = 0;
         if (this.state === "jump") {
-          if (this.queuedSlide) this._beginSlide(); else { this.state = "run"; this.anim?.play("RUN", { fade: 0.18, timeScale: this.runTimeScale }); }
+          if (this.queuedSlide) this._beginSlide(); else if (this.jumpBuffer > 0 && this.jump()) { /* the remembered jump */ } else { this.state = "run"; this.anim?.play("RUN", { fade: 0.18, timeScale: this.runTimeScale }); }
         }
       }
     }

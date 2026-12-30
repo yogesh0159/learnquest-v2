@@ -114,7 +114,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   width: min(720px, 100%); max-height: calc(100vh - 44px); overflow: auto; padding: 24px;
   border-radius: 28px; background: rgba(8,28,22,.96); border: 1px solid rgba(255,255,255,.17); box-shadow: 0 24px 70px rgba(0,0,0,.4);
 }
-.runner-modal h1, .runner-modal h2 { margin: 0; line-height: 1.05; }
+.runner-modal h1, .runner-modal h2, .runner-modal h3 { margin: 0; line-height: 1.05; color: #fff; }      /* tokens.css makes headings and paragraphs dark: unreadable on this dark card */
+.runner-modal p { color: #e6f3ec; }
 .runner-modal .sub { margin: 7px 0 0; opacity:.83; font-family:"Mukta",sans-serif; }
 .runner-modal-grid { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:10px; margin:18px 0; }
 .how-card { padding:12px 8px; text-align:center; border-radius:18px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); }
