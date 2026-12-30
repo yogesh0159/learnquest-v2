@@ -16,6 +16,7 @@ export function registerQuestionGenerator(subject, fn) {
   if (typeof fn !== "function") throw new TypeError("Question generator must be a function");
   generators.set(subject, fn);
 }
+export const getQuestionGenerator = (subject) => generators.get(subject);
 export const listQuestionSubjects = () => [...generators.keys()];
 
 const int = (rng, lo, hi) => Math.floor(range(rng, lo, hi + 1));
@@ -104,11 +105,11 @@ registerQuestionGenerator("shapes", ({ rng, level }) => {
  * @param {{subject?:string, level?:number, rng?:()=>number, avoidText?:string}} opts
  * @returns {{id:string, subject:string, level:number, text:string, options:{label:string,value:number|string}[], correctIndex:number, explanation:string}}
  */
-export function generateQuestion({ subject = "math", level = 1, rng = Math.random, avoidText = "" } = {}) {
+export function generateQuestion({ subject = "math", level = 1, rng = Math.random, avoidText = "", age } = {}) {
   const gen = generators.get(subject);
   if (!gen) throw new Error(`No question generator registered for subject "${subject}"`);
-  let raw = gen({ rng, level });
-  for (let tries = 0; tries < 6 && raw.text === avoidText; tries++) raw = gen({ rng, level });
+  let raw = gen({ rng, level, age });
+  for (let tries = 0; tries < 6 && (typeof avoidText === "string" ? raw.text === avoidText : avoidText.has(raw.text)); tries++) raw = gen({ rng, level, age });      // avoidText: one text or a Set of them
   const values = shuffle(rng, [raw.answer, ...raw.distractors.slice(0, 2)]);
   const correctIndex = values.findIndex((v) => v === raw.answer);
   return {
@@ -125,7 +126,7 @@ export function generateQuestion({ subject = "math", level = 1, rng = Math.rando
 }
 
 /** Difficulty ramps slowly with correct answers so young players stay in the comfortable zone. */
-export const levelForProgress = (correctAnswers, grade = 1) => Math.min(4, Math.max(1, grade) + Math.floor(Math.max(0, correctAnswers) / 4));
+export const levelForProgress = (correctAnswers, grade = 1, cap = 4) => Math.min(cap, Math.max(1, grade) + Math.floor(Math.max(0, correctAnswers) / 4));
 
 /** Choose a subject from the player's selection, avoiding the same one twice in a row when there is a choice. */
 export function pickSubject(rng, subjects, last = "") {

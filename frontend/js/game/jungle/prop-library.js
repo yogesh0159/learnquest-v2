@@ -23,8 +23,12 @@ function normalizeProp(root, targetHeight) {
   root.position.x -= centerX;
   root.position.z -= centerZ;
   root.position.y -= box.min.y;
-  root.updateMatrixWorld(true);
-  return root;
+  // The world places a prop with position.set(x, 0, z). That must move a holder, not the model itself: it used to wipe out the
+  // offset above and left trees, bushes and torches sunk into the ground up to their middle.
+  const holder = new THREE.Group();
+  holder.add(root);
+  holder.updateMatrixWorld(true);
+  return holder;
 }
 
 export class JunglePropLibrary {
@@ -40,8 +44,7 @@ export class JunglePropLibrary {
     await Promise.all(entries.map(async ([key, asset]) => {
       try {
         const template = await this.cache.clone(asset.url);
-        normalizeProp(template, DEFAULT_TARGET_HEIGHTS[key]);
-        this.templates.set(key, template);
+        this.templates.set(key, normalizeProp(template, DEFAULT_TARGET_HEIGHTS[key]));
       } catch (error) {
         this.logger.warn?.(`Optional jungle asset ${key} was not loaded; procedural fallback remains active.`, error);
       }

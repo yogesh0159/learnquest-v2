@@ -5,6 +5,7 @@ const db = require("../db");
 const { requireAuth } = require("../utils/auth");
 const asyncRoute = require("../utils/async-route");
 const { authLimiter } = require("../utils/rate-limit");
+const { jungleSummary } = require("./jungle-runs");
 
 const router = express.Router();
 
@@ -110,9 +111,9 @@ router.get("/dashboard/:childId", requireAuth("parent"), asyncRoute(async (req, 
     .sort((a, b) => a.accuracy - b.accuracy || b.attempted - a.attempted);
 
   const last7 = await db.all(`
-    SELECT * FROM daily_activity WHERE child_id = ?
+    SELECT * FROM daily_activity WHERE child_id = ? AND activity_date >= ?
     ORDER BY activity_date DESC LIMIT 7
-  `, [req.params.childId]);
+  `, [req.params.childId, new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10)]);      // the last 7 calendar days, not the last 7 days with activity
 
   const runnerRows = await db.all(`
     SELECT l.world_id, w.name_en AS world_name, w.sort_order AS world_sort_order,
@@ -141,9 +142,15 @@ router.get("/dashboard/:childId", requireAuth("parent"), asyncRoute(async (req, 
     attempted: Number(row.attempted || 0),
     correct: Number(row.correct || 0),
   }));
-  const totalAttempted = normalizedStats.reduce((sum, row) => sum + row.attempted, 0);
-  const totalCorrect = normalizedStats.reduce((sum, row) => sum + row.correct, 0);
-  const learningPlan = buildLearningPlan({ subjectStats, topicStats, last7 });
+  // The main game (Jungle Run) counts too: accuracy, subjects to practise and strengths come from everything the child played.
+  const jungleRun = await jungleSummary(req.params.childId);
+  const totalAttempted = normalizedStats.reduce((sum, row) => sum + row.attempted, 0) + jungleRun.attempted;
+  const totalCorrect = normalizedStats.reduce((sum, row) => sum + row.correct, 0) + jungleRun.correct;
+  const learningPlan = buildLearningPlan({
+    subjectStats: [...subjectStats, ...jungleRun.subjects.map((s) => ({ name_en: `Jungle Run ${s.name}`, attempted: s.attempted, correct: s.correct }))],
+    topicStats: [...topicStats, ...jungleRun.subjects.map((s) => ({ topic: s.name, subject: "Jungle Run", attempted: s.attempted, correct: s.correct }))],
+    last7,
+  });
 
   res.json({
     child: {
@@ -164,6 +171,7 @@ router.get("/dashboard/:childId", requireAuth("parent"), asyncRoute(async (req, 
     })),
     weakTopics,
     learningPlan,
+    jungleRun,
     last7Days: last7,
     runner: {
       totalRuns: Number(runTotals?.total_runs || 0),

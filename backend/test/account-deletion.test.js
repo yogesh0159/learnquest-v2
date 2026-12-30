@@ -44,6 +44,13 @@ test("a parent can delete one child profile, then the whole account; other famil
     const count = (table, ids) => db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE child_id IN (${ids.map(() => "?").join(",")})`).get(...ids).n;
     assert.ok(count("child_level_progress", [a1.id, a2.id]) >= 2 && count("child_rewards", [a1.id, a2.id]) >= 2);
 
+    // ... and a saved Jungle Run each
+    for (const [kid, pin] of [[a1, "1234"], [a2, "2345"]]) {
+      const token = (await call(base, "POST", "/api/auth/child/login", { childId: kid.id, pin })).json.token;
+      assert.equal((await call(base, "POST", "/api/game/jungle-run", { runId: `run-${kid.id}`, durationSeconds: 60, distance: 500, tally: { math: { right: 2, wrong: 1 } } }, token)).status, 201);
+    }
+    assert.equal(count("jungle_runs", [a1.id, a2.id]), 2); assert.equal(count("jungle_subject_stats", [a1.id, a2.id]), 2);
+
     // a parent cannot delete somebody else's child; a child login cannot delete anything
     assert.equal((await call(base, "DELETE", `/api/parent/child/${b1.id}`, null, A.token)).status, 403);
     const kidToken = (await call(base, "POST", "/api/auth/child/login", { childId: a1.id, pin: "1234" })).json.token;
@@ -69,7 +76,7 @@ test("a parent can delete one child profile, then the whole account; other famil
     assert.equal((await call(base, "POST", "/api/auth/child/login", { childId: a2.id, pin: "2345" })).status, 401);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM parents WHERE email = 'a@example.com'").get().n, 0);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM children WHERE id IN (?,?)").get(a1.id, a2.id).n, 0);
-    for (const t of ["child_level_progress", "child_rewards", "child_equipped_rewards", "game_runs", "question_log", "daily_activity", "mission_sessions", "mission_attempts", "level_run_stats", "parent_tasks"]) assert.equal(count(t, [a1.id, a2.id]), 0, t);
+    for (const t of ["child_level_progress", "child_rewards", "child_equipped_rewards", "game_runs", "question_log", "daily_activity", "mission_sessions", "mission_attempts", "level_run_stats", "parent_tasks", "jungle_runs", "jungle_subject_stats"]) assert.equal(count(t, [a1.id, a2.id]), 0, t);
     // a deleted account cannot be deleted twice
     assert.equal((await call(base, "DELETE", "/api/parent/account", { password: "secret1" }, A.token)).status, 404);
 

@@ -5,6 +5,10 @@ import { generateQuestion, levelForProgress, pickSubject } from "./question-gene
 import { localizeQuestion } from "./question-i18n.js";
 import { seededFor } from "./rng.js";
 import { t, i18n } from "./i18n.js";
+import { optionText } from "./question-more.js";
+import { say as coachSay } from "./coach.js";
+
+const TONE = { start1: "start", close1: "close", close2: "close", praise1: "praise1", praise2: "praise2", caught1: "caught", oops1: "oops" };      // these lines have their own wording per age group (coach.js)
 
 const SHAPES = ["\u25CF", "\u25B2", "\u25A0"];                      // circle / triangle / square: the same shapes and colours as the lanes on the question board
 
@@ -132,9 +136,9 @@ export class TeacherManager {
 
   /* ------------------------------------------------------------------- speech bubble (a corner of the screen, never on the road) */
   say(line) {
-    const key = `teacher.l.${line.kind}${line.variant || 1}`; const text = t(key); if (!text || text === key) return;
+    const id = `${line.kind}${line.variant || 1}`, key = `teacher.l.${id}`; const text = coachSay(this.game.play.age, TONE[id], i18n.lang) || t(key); if (!text || text === key) return;
     this.bubble.textContent = `\u{1F393} ${text}`; this.bubble.hidden = false; this.bubbleTimer = 2.8;
-    if (this.game.profile.settings.tts && line.kind !== "caught") this.game.speaker.speak(text);
+    if (this.game.speaker.enabled && line.kind !== "caught") this.game.speaker.speak(text);
   }
   hideBubble() { this.bubble.hidden = true; this.bubbleTimer = 0; }
   _tickBubble(dt) { if (this.bubble.hidden) return; this.bubbleTimer -= dt; if (this.bubbleTimer <= 0 || this.game.state === "menu") this.hideBubble(); }
@@ -153,15 +157,15 @@ export class TeacherManager {
     this.p.root.classList.toggle("explain", kind === "wrong"); this.p.title.textContent = t("teacher.catch.title"); this.p.why.textContent = t(`teacher.why.${kind}`); this.p.say.textContent = t(`teacher.ask.${kind}`);
     if (kind === "wrong") {
       const q = info.question; const loc = localizeQuestion(q, t, i18n.lang); this.q = q; this.loc = loc; this.p.q.textContent = loc.text;
-      this.p.answer.textContent = info.correctLabel; this.p.fb.className = "fb"; this.p.fb.textContent = loc.explanation; this.p.tip.textContent = ""; this.p.opts.innerHTML = "";
-      this.p.go.hidden = false; this.p.go.textContent = t("teacher.go"); this.p.root.hidden = false; g.speaker.speak(`${t("teacher.ask.wrong")} ${info.correctLabel}. ${loc.explanation}`);
+      this.p.answer.textContent = optionText(q, info.correctLabel, i18n.lang); this.p.fb.className = "fb"; this.p.fb.textContent = loc.explanation.startsWith(loc.text) ? "" : loc.explanation;      // knowledge questions: the answer above says it all this.p.tip.textContent = ""; this.p.opts.innerHTML = "";
+      this.p.go.hidden = false; this.p.go.textContent = t("teacher.go"); this.p.root.hidden = false; g.speaker.speak(`${t("teacher.ask.wrong")} ${optionText(q, info.correctLabel, i18n.lang)}.`);
       this.holdTimer = setTimeout(() => this.finishCatch(false), 12000);
     } else {
-      const rng = seededFor(g.runSeed, 7000 + this.serial); const s = g.profile.settings;
+      const rng = seededFor(g.runSeed, 7000 + this.serial); const s = g.play;
       const subject = pickSubject(rng, s.subjects, this.lastSubject); this.lastSubject = subject;
-      const q = generateQuestion({ subject, level: levelForProgress(g.stats.correct, s.grade), rng }); this.q = q; const loc = localizeQuestion(q, t, i18n.lang); this.loc = loc;
+      const q = generateQuestion({ subject, level: levelForProgress(g.stats.correct, s.level, s.cap), rng, age: s.age }); this.q = q; const loc = localizeQuestion(q, t, i18n.lang); this.loc = loc;
       this.p.q.textContent = loc.text; this.p.answer.textContent = ""; this.p.fb.textContent = ""; this.p.fb.className = "fb"; this.p.tip.textContent = t("teacher.keys");
-      this.p.go.hidden = true; this.p.opts.innerHTML = ""; q.options.forEach((o, i) => { const b = document.createElement("button"); b.className = `opt o${i}`; b.dataset.i = String(i); b.innerHTML = `<i>${SHAPES[i]}</i><b></b><kbd>${i + 1}</kbd>`; b.querySelector("b").textContent = o.label; b.addEventListener("click", () => this.answer(i)); this.p.opts.appendChild(b); });
+      this.p.go.hidden = true; this.p.opts.innerHTML = ""; q.options.forEach((o, i) => { const b = document.createElement("button"); b.className = `opt o${i}`; b.dataset.i = String(i); b.innerHTML = `<i>${SHAPES[i]}</i><b></b><kbd>${i + 1}</kbd>`; b.querySelector("b").textContent = optionText(q, o.label, i18n.lang); b.addEventListener("click", () => this.answer(i)); this.p.opts.appendChild(b); });
       this.p.root.hidden = false; g.audio.play("question"); g.audio.setMood("quiz"); g.speaker.speak(`${t("teacher.ask.hit")} ${loc.spoken}`);
     }
   }
@@ -177,8 +181,8 @@ export class TeacherManager {
     const g = this.game; if (g.state !== "rescue" || this.kind !== "hit" || this.answered || !this.q || !this.panelShown) return; this.answered = true;
     const q = this.q, ok = i === q.correctIndex;
     this.p.opts.querySelectorAll("button").forEach((b, k) => { b.disabled = true; b.classList.toggle("right", k === q.correctIndex); b.classList.toggle("wrong", k === i && !ok); });
-    this.p.fb.className = `fb ${ok ? "ok" : "bad"}`; this.p.fb.textContent = `${ok ? t("board.correct") : t("board.oops")}  ${this.loc.explanation}`;
-    this.p.say.textContent = t(ok ? "teacher.l.rescued1" : "teacher.l.oops1");
+    this.p.fb.className = `fb ${ok ? "ok" : "bad"}`; this.p.fb.textContent = `${ok ? t("board.correct") : t("board.oops")}  ${this.loc.fact ? `${this.loc.short}. ${this.loc.fact}` : this.loc.explanation}`;
+    this.p.say.textContent = ok ? t("teacher.l.rescued1") : coachSay(g.play.age, "oops", i18n.lang) || t("teacher.l.oops1");
     g._onAnswer({ question: q, subject: q.subject, chosenLabel: q.options[i].label, correctLabel: q.options[q.correctIndex].label, correct: ok, source: "teacher" }, { noPenalty: true });   // same scoring, streak, review and report as a board question
     if (ok && g.stats.lives < g.stats.maxLives) { g.stats.lives++; g.hud.toast(t("teacher.heartBack"), "gold", 2200); setTimeout(() => g.audio.play("lifeUp"), 300); }
     this.rescueResult = ok; this.holdTimer = setTimeout(() => this.finishCatch(ok), 1800);

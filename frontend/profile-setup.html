@@ -165,6 +165,7 @@
         pin: document.getElementById("pPin").value,
       };
       const data = await api.childCreate(payload);
+      LQKids.add(data.child);
       const chosenIcon = LQCharacters.icon(avatarInput.value);
       document.getElementById("formCard").classList.add("hidden");
       document.getElementById("successCard").classList.remove("hidden");

@@ -28,6 +28,13 @@ import { i18n, t, detectLanguage, LANGS, STRINGS } from "./i18n.js";
 import { readSeconds } from "./question-reading.js";
 import { localizeQuestion } from "./question-i18n.js";
 import { Tutorial } from "./tutorial.js";
+import { PracticeBox } from "./practice.js";
+import { DailyGoals, GOALS } from "./daily-goals.js";
+import { ProgressSync } from "./progress-sync.js";
+import { AGES, LAB, paceFactor } from "./age-groups.js";
+import { FactAlbum } from "./fact-cards.js";
+import { optionText } from "./question-more.js";
+import { readChallenge } from "./family-match.js";
 import { BiomeManager, AmbientFx } from "./biome-manager.js";
 import { BIOMES, BIOME_LENGTH } from "./biome-data.js";
 import { DebugPanel } from "./debug-panel.js";
@@ -48,6 +55,11 @@ export class GameManager {
     this.store = store; this.profile = new Profile(store); if (this.sandbox && params.get("tutorial") !== "1") this.profile.data.tutorialDone = true;
     this.characterKey = ["boy", "girl"].includes(params.get("character")) ? params.get("character") : this.profile.settings.character;
     i18n.set(detectLanguage(this.profile.settings.language || (() => { try { return localStorage.getItem("lq_lang") || ""; } catch { return ""; } })(), location.search, navigator.language));   // the language chosen on the home page carries over until the player picks one in the game
+    // How the run is played: mode run | calm (no obstacles, no hearts, 10 questions) | practice (the same, with the questions that went wrong before) | lab (the same, only science, technology and "how and why");
+    // session = one turn of a family match { age, seed, boards }: nothing of it is saved to the profile.
+    this.mode = "run"; this.session = null; this.boards = 0; this.finishIn = 0; this.blockStart = false; this.challenge = readChallenge(params.get("challenge")); this.challengeRun = false;
+    this.practice = new PracticeBox(this.profile); this.daily = new DailyGoals(this.profile); this.album = new FactAlbum(this.profile);
+    this.sync = this.sandbox ? null : new ProgressSync({ storage: store, apiBase: globalThis.LQ_CONFIG?.apiBase || "" });      // runs of a signed-in child -> the parent dashboard
     this.speaker = new Speaker(); this.speaker.enabled = !!this.profile.settings.tts; this.speaker.lang = LANGS[i18n.lang].speech;
     // Test/explorer URL options (never saved to the profile): ?subjects=science,spelling &grade=3 &biomeStart=1200 &lives=5 &god=1 &tools=1
     const subj = (params.get("subjects") || "").split(",").filter(Boolean);
@@ -69,7 +81,16 @@ export class GameManager {
     this.specialHandlers = []; this.events = new EventTarget(); this.fixedStep = false; this.ready = false;
   }
 
-  _freshStats() { return { score: 0, coins: 0, tokens: 0, distance: 0, lives: this.startLives ?? GAME.lives, maxLives: Math.max(GAME.maxLives, this.startLives ?? 0), tally: {}, multiplier: 1, multiplierLeft: 0, correct: 0, wrong: 0, streak: 0, hits: 0, combo: 0, bestCombo: 0, bestStreak: 0, powerUps: 0, power: [], noHitDistance: 0, subjectsRight: 0 }; }
+  /** Everything that depends on who is playing right now: age group, level, subjects, speed, helpers. */
+  get play() {
+    const s = this.profile.settings, ses = this.session, age = ses?.age || s.age, A = AGES[age], grade = this.override.grade || (ses ? 1 : s.grade), calm = !ses && this.mode !== "run";
+    return { age, A, grade, calm, level: A.base + grade - 1, cap: A.cap, subjects: this.override.subjects || (!ses && this.mode === "lab" ? LAB.filter((x) => A.subjects.includes(x)) : ses ? A.set.subjects : s.subjects),
+      must: this.override.subjects || (!ses && ["lab", "practice"].includes(this.mode)) ? [] : A.must, readGrade: A.read || grade,
+      readTime: ses ? "ready" : s.readTime, pace: (ses ? 1 : paceFactor(s.pace)) * (calm ? 0.88 : 1), boards: ses ? ses.boards : this.mode === "practice" ? Math.min(10, Math.max(3, this.profile.data.practice.length)) : calm ? 10 : 0,
+      chase: calm ? false : ses ? A.set.teacherChase : s.teacherChase, tts: ses ? A.set.tts : s.tts, bigText: ses ? A.set.bigText : s.bigText };
+  }
+
+  _freshStats() { return { score: 0, coins: 0, tokens: 0, distance: 0, lives: this.startLives ?? GAME.lives, maxLives: Math.max(GAME.maxLives, this.startLives ?? 0), tally: {}, multiplier: 1, multiplierLeft: 0, correct: 0, wrong: 0, streak: 0, hits: 0, combo: 0, bestCombo: 0, bestStreak: 0, powerUps: 0, power: [], noHitDistance: 0, subjectsRight: 0, seconds: 0 }; }
   log(...a) { this.logger.info?.(TAG, ...a); }
 
   /* ------------------------------------------------------------------ boot */
@@ -174,7 +195,8 @@ export class GameManager {
     this.collectibles = new CollectibleManager({ scene: this.scene, assets: this.assets });
     this.obstacles = new ObstacleManager({ scene: this.scene, assets: this.assets });
     this.director = new SpawnDirector({ track: this.track, collectibles: this.collectibles, obstacles: this.obstacles, runSeed: this.runSeed });
-    this.questions = new QuestionManager({ scene: this.scene, assets: this.assets, track: this.track, runSeed: this.runSeed, logger: this.logger, getConfig: () => ({ subjects: this.override.subjects || this.profile.settings.subjects, grade: this.override.grade || this.profile.settings.grade }) });
+    this.questions = new QuestionManager({ scene: this.scene, assets: this.assets, track: this.track, runSeed: this.runSeed, logger: this.logger, getConfig: () => { const p = this.play; return { subjects: p.subjects, must: p.must, grade: p.level, cap: p.cap, age: p.age }; },
+      getPractice: (ctx) => (this.session || this.challengeRun ? null : this.practice.next({ ...ctx, always: this.mode === "practice" })) });
     this.collision = new CollisionManager({ native: this.native });
     this.power = new PowerUpManager({ playerGroup: this.player.group }); this.comboTimer = 0;
     this.fx = new FxManager({ scene: this.scene, native: this.native });
@@ -182,9 +204,10 @@ export class GameManager {
     gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(0.6, "rgba(0,0,0,.28)"); gr.addColorStop(1, "rgba(0,0,0,0)"); bg.fillStyle = gr; bg.fillRect(0, 0, 64, 64);
     this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false, fog: false }));
     this.blob.rotation.x = -Math.PI / 2; this.blob.position.y = 0.03; this.blob.renderOrder = 2; this.blob.name = "BlobShadow"; this.scene.add(this.blob);
-    this.questions.on("question", (q) => { const loc = localizeQuestion(q, t, i18n.lang); this.hud.banner(loc.story || loc.text); this.audio.play("question"); this.speaker.speak(loc.spokenStory || loc.spoken); this._beginReading(loc); });
+    this.questions.on("question", (q) => { const loc = localizeQuestion(q, t, i18n.lang); this.hud.banner(this._bannerText(q, loc)); this.hud.answers(q.options.map((o) => optionText(q, o.label, i18n.lang))); this.audio.play("question"); this.speaker.speak(loc.spokenStory || loc.spoken); this._beginReading(loc); });
     this.questions.on("answer", (r) => this._onAnswer(r));
     this.questions.on("zone-end", () => this.hud.banner(""));
+    globalThis.addEventListener?.("online", () => this.syncRuns()); this.syncRuns();
     this.ambient = new AmbientFx({ scene: this.scene, native: this.native });
     const params = this.params;
     this.biome = new BiomeManager({ scene: this.scene, sky: this.sky, hemi: this.hemi, sun: this.sun, renderer: this.renderer, groundMat: this.track.groundMat, env: this.env,
@@ -226,29 +249,34 @@ export class GameManager {
   }
 
   /** The Play buttons and the Enter key come through here, so the "3 free runs" gate (set by the page) can stop a run. */
-  async requestStart() {
-    if (this._gating) return false; this._gating = true;
-    try { if (this.playGate && !(await this.playGate())) return false; this.start(); return true; } finally { this._gating = false; }
+  async requestStart(opts = null) {
+    if (this._gating || (this.blockStart && !opts?.session)) return false; this._gating = true;                // a family match on the screen: Enter must not start another run behind it
+    const next = opts || { mode: this.state === "gameover" && this.mode !== "practice" ? this.mode : "run" };        // "Play again" repeats the kind of run
+    try { if (!next.free && this.playGate && !(await this.playGate())) return false; this.start(next); return true; } finally { this._gating = false; }
   }
 
-  start() {
-    this.tutorial.active = false; this.hud.coach("");
-    this._resetRun();
+  start({ mode = "run", session = null } = {}) {
+    this.tutorial.active = false; this.hud.coach(""); this.mode = mode; this.session = session; this.boards = 0; this.finishIn = 0;
+    this.challengeRun = !!this.challenge && !session && mode === "run" && !this.challenge.played; if (this.challengeRun) this.challenge.played = true;
+    this.applyAccessibility(); this.teacher?.setEnabled(!!this.play.chase);
+    this._resetRun(session?.seed ?? (this.challengeRun ? this.challenge.seed : null));
     this.hud.show("menu", false); this.hud.show("gameOver", false); this.hud.show("pause", false); this.hud.show("over", false); this.hud.show("hud", true);
-    this.state = "playing"; this.player.startRun(); this.speed = GAME.baseSpeed * 0.6; this.teacher?.onRunStart();
+    this.state = "playing"; this.player.startRun(); this.speed = GAME.baseSpeed * 0.6 * this.play.A.speed; this.teacher?.onRunStart();
     this.audio.setMood("run"); this.audio.startMusic(); this.audio.play("click");
-    if ((this.params.get("tutorial") === "1" || !this.profile.data.tutorialDone) && this.params.get("notutorial") !== "1") {      // first run: guided, no obstacles / questions yet
+    if (!session && !this.challengeRun && (this.params.get("tutorial") === "1" || !this.profile.data.tutorialDone) && this.params.get("notutorial") !== "1") {      // first run: guided, no obstacles / questions yet
       this.director.enabled = false; this.questions.hold(true); this.tutorial.start(); this.log("Tutorial started");
     }
     this.log("Run started");
   }
 
-  _resetRun() {
+  _resetRun(seed = null) {
     this.reading = null; this.hud.reading(false); this.hud.teacherChip("");            // a new run never starts inside an old question pause
     this.runSeed = (Math.random() * 1e9) | 0;
     if (this.params.get("seed")) this.runSeed = Number(this.params.get("seed")) | 0;
+    if (seed !== null) this.runSeed = seed | 0;                                           // family match / challenge: the same track for everybody
     this.stats = this._freshStats(); this.speed = 0; this.review = []; this.runAchievements = []; this.achTimer = 0; this.hitMark = 0; this.subjectsRight = new Set(); this.speaker.cancel();
     this.env.runSeed = this.runSeed; this.director.enabled = false;
+    const play = this.play; this.director.tune = { density: play.calm ? 0 : play.A.density, wide: play.A.wide && !play.calm };
     this.questions.reset(this.runSeed); this.director.reset(this.runSeed);
     this.player.reset(); this.fx.burst(0, -999, 0, 0); this.power.reset(); this.comboTimer = 0; this.teacher?.reset();
     this.track.reset();
@@ -263,19 +291,24 @@ export class GameManager {
   togglePause() { this.state === "playing" ? this.pause() : this.resume(); }
 
   _gameOver() {
-    this.state = "gameover"; this.teacher?.onGameOver();
+    this.state = "gameover"; this.finishIn = 0; this.teacher?.onGameOver();
+    if (this.session) {                                                            // one turn of a family match: the match screen takes over, no profile, no goals, no account
+      this.hud.banner(""); this.hud.show("hud", false); this.player.celebrate(); this.audio.stopMusic(1.2); this.audio.play("victory"); this.events.dispatchEvent(new CustomEvent("turn-over", { detail: { ...this.stats } })); return;
+    }
     const s = this.stats; const score = Math.floor(s.score);
     // Evaluate with games+1 / lifetime coins before merging the run, so 'First Steps' and totals are exact.
     const before = { ...this.profile.data, games: this.profile.data.games + 1 };
     for (const id of evaluateAchievements(s, before)) if (this.profile.unlockAchievement(id)) this.runAchievements.push(id);
-    const rec = this.profile.recordRun(s); const newBest = rec.newBest; const best = rec.best;
+    const goals = this.daily.bank(s); this._celebrateGoals(goals);
+    const rec = this.profile.recordRun(this.play.calm ? { ...s, score: 0, distance: 0 } : s);      // a walk without obstacles counts for everything except the records
+    const newBest = rec.newBest; const best = rec.best;
     this.refreshMenuStats();
     this.hud.el.overStats.innerHTML = `<div><b>${score}</b><span>${t("over.score")}${newBest ? " " + t("over.newbest") : ""}</span></div><div><b>${s.coins}</b><span>${t("over.coins")}</span></div><div><b>${s.tokens}</b><span>${t("over.tokens")}</span></div><div><b>${Math.floor(s.distance)} m</b><span>${t("over.distance")}</span></div><div><b>${s.correct}/${s.correct + s.wrong}</b><span>${t("over.right")}</span></div>`;
-    this._renderReview();
+    this._renderReview(); if (this.hud.el.overSaved) this.hud.el.overSaved.hidden = true; if (this.sync && !this.god && this.sync.add(s, { grade: this.override.grade || this.profile.settings.grade })) this.syncRuns(true);
     this.hud.show("over", true); this.hud.banner("");
     if (s.correct >= 3) this.player.celebrate(); else this.player.idle();
     this.audio.stopMusic(1.4); this.audio.play(s.correct >= 3 ? "victory" : "gameover");
-    this.events.dispatchEvent(new CustomEvent("gameover", { detail: { ...s, best } }));
+    this.events.dispatchEvent(new CustomEvent("gameover", { detail: { ...s, best, newBest, mode: this.mode, seed: this.runSeed, challenge: this.challengeRun ? this.challenge : null } }));
   }
 
   /* -------------------------------------------------------------- gameplay */
@@ -309,7 +342,7 @@ export class GameManager {
   }
 
   _loseLife(reason) {
-    if (this.god) return false;                      // test tools: god mode
+    if (this.god || this.play.calm) return false;                      // test tools: god mode
     if (this.player.alive && this.player.invulnerable <= 0 && this.power.consumeShield()) {     // shield absorbs the mistake
       this.player.invulnerable = 1.1; this.stats.combo = 0;
       this.fx.burst(this.player.x, 0.9, 0, 26, { color: 0x66ccff, speed: 4.5, up: 2, life: 0.7 });
@@ -331,28 +364,31 @@ export class GameManager {
   _onAnswer(r, opts = {}) {
     const s = this.stats;
     const loc = localizeQuestion(r.question, t, i18n.lang);
-    this.review.push({ text: loc.text, subject: r.subject, chosen: r.chosenLabel, correct: r.correctLabel, ok: r.correct, explanation: loc.explanation });
+    this.review.push({ text: loc.text, subject: r.subject, question: r.question, chosen: optionText(r.question, r.chosenLabel, i18n.lang), correct: optionText(r.question, r.correctLabel, i18n.lang), ok: r.correct, explanation: loc.explanation });
     (s.tally[r.subject] ||= { right: 0, wrong: 0 })[r.correct ? "right" : "wrong"]++;
-    this.vibrate(r.correct ? 25 : 90);
+    this.vibrate(r.correct ? 25 : 90); const box = this.session ? null : this.practice.record(r.question, r.correct);
+    if (r.laneIndex !== undefined && ++this.boards === this.play.boards) this.finishIn = r.correct ? 2.4 : 3.6;                  // calm walk and family match end after a fixed number of boards
+    if (r.laneIndex !== undefined) this.hud.answerResult(r.laneIndex, r.correctIndex);
     if (r.correct) { this.subjectsRight.add(r.subject); s.subjectsRight = this.subjectsRight.size; }
-    else this.speaker.speak(t("sp.answer", { x: r.correctLabel }));
+    else this.speaker.speak(t("sp.answer", { x: optionText(r.question, r.correctLabel, i18n.lang) }));
     if (r.correct) {
       this.teacher?.event("correct"); s.correct++; s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak); s.score += GAME.correctAnswerValue;
       this.fx.burst(this.player.x, 1.2, 0, 50, { color: 0x6dff9a, speed: 5, up: 4, life: 1.1 });
-      this.hud.toast(t("t.correct"), "good"); this.audio.play("correct");
+      const card = this.session ? null : this.album.collect(r.question);                          // a fact that was not in the album yet
+      this.hud.toast(card ? t("t.card", { n: this.album.ids.length, m: this.album.total }) : t(box === "learned" ? "t.learned" : "t.correct"), card || box === "learned" ? "gold" : "good", card || box === "learned" ? 2600 : 1700); if (loc.fact && opts.noPenalty !== true) this.hud.banner(`\u{1F4A1} ${loc.fact}`); this.audio.play("correct");
       for (let lane = 0; lane < 3; lane++) for (let i = 0; i < 5; i++) this.collectibles.spawn("coin", LANES[lane], 1.05, -9 - i * 1.8);
       if (s.streak % 3 === 0 && s.lives < s.maxLives) { s.lives++; this.hud.toast(t("t.streak"), "gold", 2200); setTimeout(() => this.audio.play("lifeUp"), 450); }
     } else {
       s.wrong++; this.audio.play("wrong");
       if (!opts.noPenalty) { const lost = this._loseLife("wrong-answer"); if (lost && this.player.alive && this.stats.lives > 0) this.teacher?.onWrong(r); }       // she grabs him only when a heart really went (a shield or protection saves him from her too)       // a wrong answer: she grabs him and shows the right answer
-      if (!this.teacher?.enabled) this.hud.toast(t("t.wrong", { x: localizeQuestion(r.question, t, i18n.lang).explanation }), "bad", 2400);
+      if (!this.teacher?.enabled) this.hud.toast(t("t.wrong", { x: loc.short ? `${loc.short}. ${loc.fact}` : loc.explanation }), "bad", loc.fact ? 6000 : 4200);
     }
-    setTimeout(() => this.hud.banner(""), 2200);
+    const asked = r.question; setTimeout(() => { const now = this.questions.question; if (!this.reading && (!now || now === asked)) this.hud.banner(""); }, loc.fact ? 4600 : 2200);      // never the banner of a NEWER question: without its "Ready!" button the run would stand still
     this.events.dispatchEvent(new CustomEvent("answer", { detail: r }));
   }
 
   _targetSpeed() {
-    const base = Math.min(GAME.maxSpeed, GAME.baseSpeed + this.stats.distance * GAME.speedPerMeter);
+    const { A, pace } = this.play; const base = Math.min(A.top, (GAME.baseSpeed + this.stats.distance * GAME.speedPerMeter * A.ramp) * A.speed) * pace;       // "kids": exactly 10 .. 17 m/s as before
     return base * this.questions.speedFactorNow * this.speedMultiplier * this.power.speedFactor();
   }
 
@@ -360,8 +396,8 @@ export class GameManager {
   /* ---------------------------------------------------------------- reading time: the runner waits while the question is read */
   _beginReading(loc) {
     if (this.state !== "playing" || this.tutorial.active || !this.player.alive) return;
-    const mode = this.params.get("readtime") || this.profile.settings.readTime;                  // ?readtime=off|ready|short|normal|long overrides the saved choice (demos, tests)
-    const secs = readSeconds((loc.spokenStory || loc.text || "").length, this.profile.settings.grade, mode); if (secs <= 0) return;
+    const play = this.play; const mode = this.params.get("readtime") || play.readTime;                  // ?readtime=off|ready|short|normal|long overrides the saved choice (demos, tests)
+    const secs = readSeconds((loc.spokenStory || loc.text || "").length, play.readGrade, mode); if (secs <= 0) return;
     const timed = Number.isFinite(secs);                                                      // "ready" mode: no clock, he waits until the child taps Ready!
     this.reading = { left: secs, total: secs, timed, say: loc.spokenStory || loc.spoken }; this.player.state = "idle"; this.player.anim?.play("IDLE", { fade: 0.25 }); this.teacher?.hideBubble(); this.hud.teacherChip("");
     this.hud.reading(true, 0, timed ? t("q.reading", { s: Math.ceil(secs) }) : t("q.reading.ready"), timed); this.audio.setMood("quiz"); this.events.dispatchEvent(new CustomEvent("reading", { detail: { seconds: secs } }));
@@ -372,7 +408,7 @@ export class GameManager {
   listenReading() { if (this.reading?.say) this.speaker.speak(this.reading.say, true); }
   _endReading() {
     if (!this.reading) return; this.reading = null; this.hud.reading(false);
-    if (this.player.alive) { this.player.startRun(); this.player.invulnerable = Math.max(this.player.invulnerable, 1.0); this.speed = Math.max(this.speed, GAME.baseSpeed * 0.5); }
+    if (this.player.alive) { this.player.startRun(); this.player.invulnerable = Math.max(this.player.invulnerable, 1.0); this.speed = Math.max(this.speed, GAME.baseSpeed * 0.5 * this.play.A.speed); }
     this.audio.setMood("run"); this.lastTs = performance.now();
   }
   _stepReading(dt) {
@@ -383,12 +419,12 @@ export class GameManager {
   /** back to the start screen (from "Great run!" or the pause screen) */
   toMenu() {
     if (this.state !== "gameover" && this.state !== "paused") return; this.reading = null; this.hud.reading(false);
-    for (const s of ["over", "gameOver", "pause", "hud"]) this.hud.show(s, false); this.hud.banner(""); this.hud.teacherChip(""); this._resetRun();
+    for (const s of ["over", "gameOver", "pause", "hud"]) this.hud.show(s, false); this.hud.banner(""); this.hud.teacherChip(""); this.session = null; this.mode = "run"; this.applyAccessibility(); this._resetRun();
     this.state = "menu"; this.audio.setMood("quiz"); this.hud.show("menu", true); this.events.dispatchEvent(new CustomEvent("menu"));
   }
 
   step(dt) {
-    const p = this.player;
+    const p = this.player; if (this.state === "playing" || this.state === "rescue") this.stats.seconds += dt;
     if (this.state === "playing" && this.reading) { this._stepReading(dt); }
     else if (this.state === "playing") {
       const target = this._targetSpeed();
@@ -396,7 +432,7 @@ export class GameManager {
       const dz = this.speed * dt;
       this.stats.distance += dz; this.stats.score += dz * GAME.distanceScore;
       this.stats.noHitDistance = this.stats.distance - this.hitMark;
-      this._tickTrail(dt); this._tickAchievements(dt);
+      this._tickTrail(dt); this._tickAchievements(dt); if (this.questions.state === "approach" && this.questions.announced) this.hud.answerLane(p.laneIndex);
       if (this.tutorial.active) this.tutorial.update(dt);
       this.power.update(dt);
       this.stats.multiplier = this.power.coinMultiplier(); this.stats.multiplierLeft = this.power.remaining("double"); this.stats.power = this.power.list();
@@ -412,6 +448,7 @@ export class GameManager {
       for (const it of this.collision.collectibles(p, this.collectibles.active, this.speed, dt)) this._collect(it);
       if (p.alive) { const o = this.collision.obstacle(p, this.obstacles.active); if (o) this._loseLife(o.kind); }
       if (!p.alive) { this.dying -= dt; if (this.dying <= 0) this._gameOver(); }
+      if (this.finishIn > 0 && this.state === "playing" && p.alive) { this.finishIn -= dt; if (this.finishIn <= 0) this._gameOver(); }
     } else if (this.state === "rescue") {                       // the teacher caught up: the world waits while the child answers
       this.speed *= Math.exp(-6 * dt); p.update(dt, 0); this.env.update(dt); this.fx.update(dt, 0); this.ambient.update(dt, 0, this.biome.state.fireflies, this.reducedMotion); this.teacher.update(dt, { hold: true });
     } else if (this.state === "gameover") {
@@ -634,17 +671,29 @@ export class GameManager {
   }
   _tickAchievements(dt) {
     this.achTimer += dt; if (this.achTimer < 1) return; this.achTimer = 0;
+    if (this.session) return; this._celebrateGoals(this.daily.check(this.stats));
     for (const id of evaluateAchievements(this.stats, this.profile.data)) {
       if (!this.profile.unlockAchievement(id)) continue; this.runAchievements.push(id);
       const a = achievementById(id); this.hud.toast(`${a.icon} ${t(`ach.${id}.t`)}!`, "gold", 2400); this.audio.play("lifeUp");
     }
+  }
+  /** what the banner says: the story, marked when it is a question that comes back */
+  _bannerText(q, loc = localizeQuestion(q, t, i18n.lang)) { return `${q.practice ? "\u{1F501} " : ""}${loc.story || loc.text}`; }
+  _celebrateGoals({ ids, all, coins }) {
+    if (!ids.length) return; this.hud.toast(all ? t("goal.all", { n: coins }) : `${GOALS[ids[0]].icon} ${t("goal.done", { n: coins })}`, "gold", 2800); this.audio.play("lifeUp"); this.vibrate(40);
+  }
+  /** Send finished runs to the family account (nothing happens for guests). `show` = tell the child on the result screen. */
+  async syncRuns(show = false) {
+    if (!this.sync) return "none"; const el = this.hud.el.overSaved; const r = await this.sync.flush();
+    if (show && el) { el.hidden = r === "none"; el.textContent = r === "none" ? "" : t(`sync.${r}`); }
+    return r;
   }
   _renderReview() {
     const missed = this.review.filter((r) => !r.ok);
     const rv = this.hud.el.overReview;
     if (rv) rv.innerHTML = this.review.length === 0 ? "" : (missed.length === 0
       ? `<h3>${t("rv.perfect")}</h3>`
-      : `<h3>${t("rv.practise")}</h3>` + missed.slice(0, 5).map((r) => `<div class="rv"><b>${r.text}</b><span>${t("rv.chose", { a: `<i>${r.chosen}</i>`, b: `<u>${r.correct}</u>` })}</span><small>${r.explanation}</small></div>`).join(""));
+      : `<h3>${t("rv.practise")}</h3>` + missed.slice(0, 5).map((r) => `<div class="rv"><b>${r.text}</b><span>${t("rv.chose", { a: `<i>${r.chosen}</i>`, b: `<u>${r.correct}</u>` })}</span>${r.explanation.startsWith(r.text) ? "" : `<small>${r.explanation}</small>`}</div>`).join("") + `<p class="small">${t("rv.back")}</p>`);
     const ag = this.hud.el.overAch;
     if (ag) ag.innerHTML = this.runAchievements.length ? `<h3>${t("rv.ach")}</h3>` + this.runAchievements.map((id) => { const a = achievementById(id); return `<span class="ach">${a.icon} ${t(`ach.${id}.t`)}</span>`; }).join("") : "";
   }
@@ -657,20 +706,22 @@ export class GameManager {
   applyAccessibility() {
     const st = this.profile.settings;
     this.reducedMotion = st.reducedMotion ?? !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    this.speaker.enabled = !!st.tts;
+    const play = this.play; this.speaker.enabled = !!play.tts; this.speaker.rate = play.A.voice;
     if (this.fx) this.fx.density = this.reducedMotion ? 0.3 : 1;
     if (this.cameraRig) this.cameraRig.reduceMotion = this.reducedMotion;
     document.body.classList.toggle("reduce-motion", this.reducedMotion);
-    document.body.classList.toggle("bigtext", !!st.bigText); document.body.classList.toggle("touch", this.touch);
+    document.body.classList.toggle("bigtext", !!play.bigText); document.body.classList.toggle("touch", this.touch);
   }
   /** Switch the whole game to English / Hindi / Marathi, live. */
   setLanguage(lang) {
     this.profile.set("language", lang); i18n.set(detectLanguage(lang, "", "")); try { localStorage.setItem("lq_lang", lang); } catch { /* storage blocked */ }   // ... and back: the home page and the other pages follow
     this.speaker.lang = LANGS[i18n.lang].speech; i18n.apply(document); this.hud.last = {};
-    this.refreshMenuStats(); this.questions?.draw?.(this.questions.feedback);
-    if (this.questions?.question) { const l2 = localizeQuestion(this.questions.question, t, i18n.lang); this.hud.banner(l2.story || l2.text); }
+    this.refreshMenuStats(); this.questions?.relabel?.();
+    if (this.questions?.question && this.questions.announced) { const q = this.questions.question; this.hud.banner(this._bannerText(q)); if (!this.questions.feedback) this.hud.answers(q.options.map((o) => optionText(q, o.label, i18n.lang))); }
     this.events.dispatchEvent(new CustomEvent("language-changed", { detail: { lang: i18n.lang } }));
   }
+  /** Who is playing?  Changes speed, questions, reading time, text size and the way the coach talks. */
+  setAge(age) { if (!this.profile.applyAge(age)) return; this.applyAccessibility(); this.teacher?.setEnabled(!!this.profile.settings.teacherChase); this.refreshMenuStats(); this.events.dispatchEvent(new CustomEvent("age-changed", { detail: { age } })); }
   setSetting(key, value) { if (key === "readTime") this.profile.set("readTimeChosen", true); this.profile.set(key, value); if (key === "readTime" && this.reading && value === "off") this.skipReading(); if (key === "teacherChase") this.teacher?.setEnabled(!!value); this.applyAccessibility(); if (key === "tts" && value) this.speaker.speak(t("sp.on")); }
 
   /* ---------------------------------------------------------- Lab: characters */

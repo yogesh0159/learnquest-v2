@@ -14,6 +14,10 @@
 <link rel="stylesheet" href="css/components.css">
 <style>
   .auth-wrap { max-width: 420px; margin: 40px auto; padding: 0 20px; width: 100%; }
+  .kids { display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:10px; margin:6px 0 14px; }
+  .kid { border:3px solid rgba(23,79,60,.18); border-radius:18px; background:#fff; padding:10px 6px; font:800 1rem var(--font-display); color:var(--canopy-dark); cursor:pointer; min-height:92px; overflow-wrap:anywhere; }
+  .kid span { display:block; font-size:2rem; line-height:1.2; } .kid.on { border-color:var(--leaf); background:#e9f9ef; }
+  .linkbtn { background:none; border:0; color:var(--sky-deep); font:inherit; cursor:pointer; padding:8px; text-decoration:underline; }
   .critter-row { text-align: center; font-size: 2.4rem; margin-bottom: 6px; }
 </style>
 <script src="/js/pwa.js" defer></script>
@@ -35,7 +39,9 @@
         <div class="critter-row">🦁🐵🦜</div>
         <h2 class="center" data-i18n="child_login_title">Enter the Jungle</h2>
         <form id="childLoginForm">
-          <div class="field">
+          <div id="kids" class="kids hidden"></div>
+          <p id="kidsOther" class="center hidden" style="margin:0 0 8px;"><button type="button" class="linkbtn" id="kidsOtherBtn" data-i18n="child_login_other">Somebody else</button></p>
+          <div class="field" id="idField">
             <label data-i18n="child_login_id_label">Your Child ID</label>
             <input type="text" id="childId" placeholder="child_xxxxxxxxxx" required>
           </div>
@@ -54,7 +60,22 @@
 <script src="js/i18n.js"></script>
 <script src="js/lq-platform.js"></script>
 <script src="js/api.js"></script>
+<script src="js/character-presets.js"></script>
 <script>
+  // Children who already played on this device tap their picture; only the PIN is typed.
+  (function () {
+    const kids = LQKids.list(); if (!kids.length) return;
+    const box = document.getElementById("kids"), idField = document.getElementById("idField"), input = document.getElementById("childId");
+    const pickKid = (kid, button) => { input.value = kid ? kid.id : ""; idField.classList.toggle("hidden", !!kid); box.querySelectorAll(".kid").forEach((b) => { b.classList.toggle("on", b === button); b.setAttribute("aria-pressed", b === button); }); (kid ? document.getElementById("childPin") : input).focus(); };
+    kids.forEach((kid) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "kid"; b.setAttribute("aria-pressed", "false");
+      const face = document.createElement("span"); face.textContent = window.LQCharacters ? LQCharacters.icon(kid.avatar) : (kid.avatar || "🧒🏽"); b.append(face, kid.name); b.onclick = () => pickKid(kid, b); box.appendChild(b);
+    });
+    box.classList.remove("hidden"); document.getElementById("kidsOther").classList.remove("hidden");
+    document.getElementById("kidsOtherBtn").onclick = () => pickKid(null, null);
+    if (kids.length === 1) { input.value = kids[0].id; box.firstChild.classList.add("on"); box.firstChild.setAttribute("aria-pressed", "true"); }
+    idField.classList.add("hidden");
+  })();
   document.getElementById("childLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const errEl = document.getElementById("loginError");
@@ -65,6 +86,7 @@
         pin: document.getElementById("childPin").value.trim(),
       });
       saveSession(data.token, "child");
+      LQKids.add(data.child);
       setLang(data.child.language);
       window.location.href = "dashboard.html";
     } catch (err) {

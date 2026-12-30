@@ -19,7 +19,7 @@ export class EndlessTrackManager {
     // The tile's end bevel leaves a hairline of ground showing at every joint: a sand-coloured strip just below the
     // walking surface fills it (3 cm under y = 0, so it can never z-fight with the tile).
     this.seamGeo = new THREE.PlaneGeometry(ROAD_WIDTH * 0.66, 0.9); this.seamGeo.rotateX(-Math.PI / 2);
-    this.seamMat = new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: 1 });
+    this.seamMat = new THREE.MeshStandardMaterial({ color: 0x7d5f38, roughness: 1 });
   }
 
   on(evt, fn) { (this.listeners.get(evt) || this.listeners.set(evt, []).get(evt)).push(fn); return this; }

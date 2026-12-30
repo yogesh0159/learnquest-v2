@@ -295,3 +295,13 @@
   .avatar-grid { grid-template-columns: repeat(3, 1fr); }
   .card { padding: 20px; }
 }
+
+/* ===================== Phones: the header never runs off the screen ===================== */
+@media (max-width: 480px) {
+  .topbar { padding: 12px 14px; gap: 8px; }
+  .topbar .brand { font-size: 1.1rem; gap: 7px; min-width: 0; }
+  .topbar .brand .leaf-badge { width: 32px; height: 32px; font-size: 1rem; flex: none; }
+  .topbar .lang-switch { gap: 2px; flex: none; } .topbar .lang-switch button { padding: 6px 9px; }
+  .topbar .btn-sm { padding: 8px 12px; white-space: nowrap; }
+  .topbar:has(#logoutBtn) .brand > span:last-child { display: none; }
+}

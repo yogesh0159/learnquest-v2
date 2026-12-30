@@ -8,7 +8,7 @@ export class Hud {
       score: $("hudScore"), coins: $("hudCoins"), tokens: $("hudTokens"), distance: $("hudDistance"), hearts: $("hudHearts"),
       multi: $("hudMulti"), combo: $("hudCombo"), streak: $("hudStreak"), power: $("hudPower"), banner: $("questionBanner"), teacher: $("hudTeacher"), readBar: $("readBar"), readyBtn: $("readyBtn"), listenBtn: $("listenBtn"), readHint: $("readHint"), bannerText: $("questionText"), toast: $("toast"),
       loading: $("loadingScreen"), loadBar: $("loadBar"), loadText: $("loadText"), menu: $("menuScreen"), pause: $("pauseScreen"),
-      over: $("gameOverScreen"), overStats: $("overStats"), error: $("errorBox"), errorText: $("errorText"), hud: $("hud"), best: $("bestScore"), loadDevice: $("loadDevice"), coach: $("coach"), coachText: $("coachText"), coachStep: $("coachStep"), overReview: $("overReview"), overAch: $("overAch"), menuStats: $("menuStats"),
+      over: $("gameOverScreen"), overStats: $("overStats"), error: $("errorBox"), errorText: $("errorText"), hud: $("hud"), best: $("bestScore"), loadDevice: $("loadDevice"), coach: $("coach"), coachText: $("coachText"), coachStep: $("coachStep"), overReview: $("overReview"), overAch: $("overAch"), answers: $("answerRow"), overDaily: $("overDaily"), overSaved: $("overSaved"), menuStats: $("menuStats"),
     };
     this.last = {}; this.toastTimer = 0;
     this._watchLayout(doc);
@@ -58,7 +58,24 @@ export class Hud {
   show(name, on = true) { const e = this.el[name]; if (e) e.hidden = !on; }
   coach(text, step = "") { if (!this.el.coach) return; this.el.coach.hidden = !text; this.el.coachText.textContent = text || ""; if (this.el.coachStep) this.el.coachStep.textContent = step; }
   device(text) { if (this.el.loadDevice) this.el.loadDevice.textContent = text; }
-  banner(text) { if (!this.el.banner) return; this.el.banner.hidden = !text; document.body.classList.toggle("has-question", !!text); this._set("banner", this.el.bannerText, text || ""); }
+  banner(text) { if (!this.el.banner) return; if (!text) this.answers(null); this.el.banner.hidden = !text; document.body.classList.toggle("has-question", !!text); this._set("banner", this.el.bannerText, text || ""); }
+  /** The three answers in the banner, in lane order with the colours and shapes of the lanes: readable from the start, also on a small phone. */
+  answers(labels) {
+    const el = this.el.answers; if (!el) return; el.hidden = !labels; this._lane = -1; el.replaceChildren();
+    (labels || []).forEach((label, i) => { const c = document.createElement("span"); c.className = `ans a${i}`; const s = document.createElement("i"); s.textContent = ["\u25CF", "\u25B2", "\u25A0"][i]; const b = document.createElement("b"); b.textContent = label; c.append(s, b); el.append(c); });
+    if (labels) this._fitWords(el);
+  }
+  /** A long word ("Toothpaste") gets smaller letters instead of a break in the middle; never below 9px. */
+  _fitWords(el) {
+    for (const chip of el.children) {
+      const b = chip.querySelector("b"); if (!b || !chip.clientWidth) continue; chip.style.fontSize = ""; b.style.overflowWrap = "normal";
+      let size = parseFloat(getComputedStyle(chip).fontSize); while (b.scrollWidth > b.clientWidth + 1 && size > 9.9) chip.style.fontSize = `${(size -= 1)}px`;
+      b.style.overflowWrap = "";
+    }
+  }
+  /** marks the lane the runner is in */
+  answerLane(i) { const el = this.el.answers; if (!el || el.hidden || this._lane === i) return; this._lane = i; [...el.children].forEach((c, k) => c.classList.toggle("on", k === i)); }
+  answerResult(chosen, correct) { const el = this.el.answers; if (el) [...el.children].forEach((c, k) => { c.classList.remove("on"); c.classList.toggle("right", k === correct); c.classList.toggle("wrong", k === chosen && k !== correct); c.classList.toggle("dim", k !== chosen && k !== correct); }); this._lane = 9; }
   /** "teacher is close" hint in the top bar */
   teacherChip(text) { const el = this.el.teacher; if (!el || this._tc === text) return; this._tc = text; el.hidden = !text; el.textContent = text || ""; }
   /** reading time: the banner grows to the middle of the screen with a countdown bar and a "Ready!" button */

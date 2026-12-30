@@ -60,19 +60,24 @@ export class InputController {
       } else if (["p", "P", "Escape"].includes(event.key)) this.actions.togglePause();
     });
 
+    // A swipe acts as soon as the finger has moved far enough, not when it is lifted: on a phone that saves 0.1 - 0.2 s,
+    // which is a metre or two at running speed. One swipe = one move; the next one starts with the next touch.
     this.listen(this.canvas, "pointerdown", (event) => {
-      this.swipeStart = { x: event.clientX, y: event.clientY };
+      this.swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
     });
-    this.listen(this.canvas, "pointerup", (event) => {
-      if (!this.swipeStart) return;
+    const swipe = (event) => {
+      if (!this.swipeStart || this.swipeStart.id !== event.pointerId) return;
       const dx = event.clientX - this.swipeStart.x;
       const dy = event.clientY - this.swipeStart.y;
-      this.swipeStart = null;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < this.swipeThreshold) return;
+      this.swipeStart = null;
       if (Math.abs(dx) > Math.abs(dy)) this.actions.moveLane(dx > 0 ? 1 : -1);
       else if (dy < 0) this.actions.jump();
       else this.actions.slide();
-    });
+    };
+    this.listen(this.canvas, "pointermove", swipe);
+    this.listen(this.canvas, "pointerup", (event) => { swipe(event); this.swipeStart = null; });
+    this.listen(this.canvas, "pointercancel", () => { this.swipeStart = null; });
 
     this.listen(this.documentTarget, "visibilitychange", () => {
       if (this.documentTarget.hidden) this.actions.pauseWhenHidden();

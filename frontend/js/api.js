@@ -97,6 +97,23 @@ function clearSession() {
   localStorage.removeItem("lq_role");
 }
 
+/** Text from people (names, task titles) must never be read as HTML. */
+function esc(text) {
+  return String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/**
+ * The child profiles used on THIS device, so that a small child taps a picture instead of typing an ID (child-login.html).
+ * Only id, name and avatar, only in this browser; the PIN is always asked. A deleted profile or account is removed here too.
+ */
+const LQKids = {
+  KEY: "lq_kids",
+  list() { try { const l = JSON.parse(localStorage.getItem(this.KEY) || "[]"); return Array.isArray(l) ? l.filter((k) => k && k.id && k.name) : []; } catch { return []; } },
+  save(list) { try { localStorage.setItem(this.KEY, JSON.stringify(list.slice(0, 12).map(({ id, name, avatar }) => ({ id, name, avatar })))); } catch { /* storage blocked */ } },
+  add(kids) { const now = this.list(); for (const k of [].concat(kids)) { const i = now.findIndex((x) => x.id === k.id); if (i >= 0) now[i] = k; else now.push(k); } this.save(now); },
+  remove(ids) { const gone = [].concat(ids); this.save(this.list().filter((k) => !gone.includes(k.id))); },
+};
+
 function showToast(msg) {
   const el = document.createElement("div");
   el.className = "toast";

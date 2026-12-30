@@ -9,7 +9,8 @@
   if (FAMILY) items.push(["parent.html", "\u{1F46A} " + d.parents], ["child-login.html", "\u{1F9D2} " + d.kids]);
   var css = document.createElement("style");
   css.textContent = ".sitenav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 10px;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(16,58,38,.14);font-family:'Baloo 2','Segoe UI',system-ui,sans-serif}" +
-    ".sitenav a{padding:5px 14px;border-radius:999px;color:#103a26;text-decoration:none;font-weight:700;font-size:14px;border:2px solid transparent}.sitenav a:hover{background:rgba(47,191,106,.16)}.sitenav a.on{background:#2fbf6a;color:#fff}body.has-sitenav{padding-top:46px}";
+    ".sitenav a{padding:5px 14px;border-radius:999px;color:#103a26;text-decoration:none;font-weight:700;font-size:14px;border:2px solid transparent}.sitenav a:hover{background:rgba(47,191,106,.16)}.sitenav a.on{background:#2fbf6a;color:#fff}body.has-sitenav{padding-top:46px}" +
+    "@media (max-width:480px){.sitenav{flex-wrap:nowrap;gap:2px;padding:6px 4px;justify-content:space-around}.sitenav a{padding:5px 8px;font-size:13px;white-space:nowrap}}";
   document.head.appendChild(css);
   var nav = document.createElement("nav"); nav.className = "sitenav"; nav.setAttribute("aria-label", "LearnQuest");
   items.forEach(function (it) { var a = document.createElement("a"); a.href = it[0]; a.textContent = it[1]; if (it[0] === here || (here === "" && it[0] === "index.html")) a.className = "on"; nav.appendChild(a); });

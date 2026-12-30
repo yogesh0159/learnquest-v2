@@ -6,7 +6,7 @@ export class Speaker {
     if ((!this.enabled && !force) || !this.supported || !text) return false;
     try {
       globalThis.speechSynthesis.cancel();
-      const u = new globalThis.SpeechSynthesisUtterance(text); u.rate = 0.9; u.pitch = 1.1; u.lang = this.lang;
+      const u = new globalThis.SpeechSynthesisUtterance(text); u.rate = this.rate ?? 0.9; u.pitch = 1.1; u.lang = this.lang;
       this.last = text; globalThis.speechSynthesis.speak(u); return true;
     } catch { return false; }
   }

@@ -62,8 +62,8 @@
       row.innerHTML = `
         <div class="flex-between" style="gap:16px;align-items:flex-start;">
           <div style="min-width:0;">
-            <div style="font-weight:700; font-family:var(--font-display);">${task.title}</div>
-            <div class="muted" style="font-size:0.9rem;">${task.description || ""}</div>
+            <div style="font-weight:700; font-family:var(--font-display);">${esc(task.title)}</div>
+            <div class="muted" style="font-size:0.9rem;">${esc(task.description)}</div>
             <div style="margin-top:6px; font-weight:700; color:var(--sunbeam-deep);">${rewardLabel}</div>
             ${task.status === "submitted" ? `<div class="task-note">Your reward is reserved until your parent confirms the task.</div>` : ""}
           </div>

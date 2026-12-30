@@ -22,6 +22,7 @@
   .focus-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .focus-chip { padding:7px 10px; border-radius:999px; background:#fff4e5; border:1px solid #efd6ae; font-size:.8rem; font-weight:700; }
   .strength-chip { padding:7px 10px; border-radius:999px; background:#ecf8ef; border:1px solid #c7e7cf; font-size:.8rem; font-weight:700; }
+  .child-id { font-size:.78rem; user-select:all; -webkit-user-select:all; overflow-wrap:anywhere; }
   .child-chip { display:flex; align-items:center; gap:7px; }
   .task-review-actions { display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end; }
   .task-state { font-size:.78rem;font-weight:800;padding:5px 9px;border-radius:999px;white-space:nowrap; }
@@ -69,6 +70,12 @@
           </div>
           <div class="insight-grid" id="weeklyInsights"></div>
           <div id="planGuidance"></div>
+        </div>
+
+        <div class="card mt-24" id="jungleRunCard">
+          <h3>🏃 Jungle Run</h3>
+          <div id="jungleSummary" class="stat-grid"></div>
+          <div id="jungleSubjects" class="mt-16"></div>
         </div>
 
         <div class="card mt-24">
@@ -163,6 +170,7 @@
   async function loadChildren() {
     const res = await api.childList();
     children = res.children;
+    LQKids.add(children);
     if (children.length === 0) {
       document.getElementById("noChildren").classList.remove("hidden");
       document.getElementById("dashboardContent").classList.add("hidden");
@@ -228,13 +236,22 @@
   function renderDashboard() {
     const d = dashboardData;
     document.getElementById("statGrid").innerHTML = `
-      <div class="card-flat center"><div style="font-size:1.6rem;">${characterIcon(d.child.avatar)} ${d.child.name}</div><div class="muted">Explorer</div></div>
+      <div class="card-flat center"><div style="font-size:1.6rem;">${characterIcon(d.child.avatar)} ${esc(d.child.name)}</div><div class="muted">${t("parent_child_id")}<br><code class="child-id">${esc(d.child.id)}</code></div></div>
       <div class="card-flat center"><div style="font-size:1.6rem;">⭐ ${d.child.xp}</div><div class="muted">XP</div></div>
       <div class="card-flat center"><div style="font-size:1.6rem;">🪙 ${d.child.coins}</div><div class="muted">${t("dashboard_coins")}</div></div>
       <div class="card-flat center"><div style="font-size:1.6rem;">${d.overallAccuracy !== null ? d.overallAccuracy + "%" : "—"}</div><div class="muted">${t("parent_overall_accuracy")}</div></div>
     `;
 
     renderLearningPlan();
+
+    const jr = d.jungleRun || { runs: 0, subjects: [] };
+    document.getElementById("jungleSummary").innerHTML = !jr.runs ? "" : `
+      <div class="card-flat center"><div style="font-size:1.45rem;">🏃 ${jr.runs}</div><div class="muted">${t("jr_runs")}</div></div>
+      <div class="card-flat center"><div style="font-size:1.45rem;">🧠 ${jr.accuracy == null ? "—" : jr.accuracy + "%"}</div><div class="muted">${t("jr_right", { a: jr.correct, b: jr.attempted })}</div></div>
+      <div class="card-flat center"><div style="font-size:1.45rem;">🏆 ${jr.bestScore}</div><div class="muted">${t("jr_best")}</div></div>
+      <div class="card-flat center"><div style="font-size:1.45rem;">⏱️ ${jr.minutes}</div><div class="muted">${t("jr_minutes")}</div></div>`;
+    document.getElementById("jungleSubjects").innerHTML = !jr.runs ? `<p class="muted">${t("jr_empty")}</p>` : jr.subjects.map((s) => `
+      <div class="subject-bar-row"><div class="label-row"><span>${esc(s.name)}</span><span>${s.accuracy}% (${s.correct}/${s.attempted})</span></div><div class="bar-track"><div class="bar-fill" style="width:${s.accuracy}%"></div></div></div>`).join("");
 
     const runner = d.runner || { totalRuns: 0, obstaclesDodged: 0, bestScore: 0, bestStars: 0, levels: [] };
     document.getElementById("runnerSummary").innerHTML = `
@@ -306,8 +323,8 @@
       }
       row.innerHTML = `
         <div>
-          <div style="font-weight:700;">${task.title}</div>
-          <div class="muted" style="font-size:0.85rem;">${task.description || ""}</div>
+          <div style="font-weight:700;">${esc(task.title)}</div>
+          <div class="muted" style="font-size:0.85rem;">${esc(task.description)}</div>
           <div class="muted" style="font-size:.78rem;margin-top:4px;">Reward: 🪙 ${task.reward_value}</div>
         </div>
         <div>${actions}</div>
@@ -358,7 +375,7 @@
   cancel.onclick = resetChild;
   sure.onclick = async function () {
     try {
-      await api.deleteChild(selectedChildId); resetChild(); selectedChildId = null;
+      await api.deleteChild(selectedChildId); LQKids.remove(selectedChildId); resetChild(); selectedChildId = null;
       msg.textContent = t("delete_child_done"); msg.classList.remove("hidden"); await loadChildren();
     } catch (e) { msg.textContent = e.message; msg.classList.remove("hidden"); resetChild(); }
   };
@@ -366,7 +383,7 @@
     e.preventDefault(); var err = $("delAccountError"); err.classList.add("hidden");
     try {
       await api.deleteAccount($("delPassword").value);
-      clearSession(); window.location.href = "delete-account.html?done=1";
+      LQKids.remove(children.map(function (c) { return c.id; })); clearSession(); window.location.href = "delete-account.html?done=1";
     } catch (ex) { err.textContent = ex.code === "WRONG_PASSWORD" ? t("delete_wrong_password") : ex.message; err.classList.remove("hidden"); }
   });
 })();

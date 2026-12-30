@@ -17,6 +17,7 @@ const rewardRoutes = require("./routes/rewards");
 const parentRoutes = require("./routes/parent");
 const taskRoutes = require("./routes/tasks");
 const missionRoutes = require("./routes/missions");
+const jungleRunRoutes = require("./routes/jungle-runs");
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
@@ -153,6 +154,7 @@ app.use((req, res, next) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/child", childRoutes);
 app.use("/api/questions", questionRoutes);
+app.use("/api/game/jungle-run", jungleRunRoutes);
 app.use("/api/game", gameRoutes);
 app.use("/api/rewards", rewardRoutes);
 app.use("/api/parent", parentRoutes);

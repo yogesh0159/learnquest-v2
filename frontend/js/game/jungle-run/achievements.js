@@ -11,6 +11,8 @@ export const ACHIEVEMENTS = Object.freeze([
   { id: "enigma_3",    icon: "\u{1F52E}", title: "Mystery Master",     desc: "Collect 3 mystery coins in a run",  test: (r) => r.tokens >= 3 },
   { id: "clean_300",   icon: "\u{1F6E1}\uFE0F", title: "Untouchable", desc: "Run 300 m without getting hit",      test: (r) => r.noHitDistance >= 300 },
   { id: "combo_20",    icon: "\u26A1",    title: "Combo King",        desc: "Collect 20 coins in a row",          test: (r) => r.bestCombo >= 20 },
+  { id: "cards_10",    icon: "\u{1F52C}", title: "Young Scientist",   desc: "Collect 10 fact cards",              test: (r, p) => (p.cards?.length || 0) >= 10 },
+  { id: "cards_40",    icon: "\u{1F52D}", title: "Professor",         desc: "Collect 40 fact cards",              test: (r, p) => (p.cards?.length || 0) >= 40 },
   { id: "all_rounder", icon: "\u{1F308}", title: "All-Rounder",       desc: "Answer right in 3 different subjects", test: (r) => (r.subjectsRight || 0) >= 3 },
 ]);
 

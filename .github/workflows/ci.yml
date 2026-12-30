@@ -32,3 +32,9 @@ jobs:
       - name: Unit tests (npm test)
         run: npm test
         working-directory: backend
+
+      - name: Game tests (npm run jungle:test, native:test, platforms:test)
+        run: npm run jungle:test && npm run native:test && npm run platforms:test
+
+      - name: Offline file list is up to date (npm run pwa:check)
+        run: npm run pwa:check
