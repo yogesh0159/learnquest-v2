@@ -139,5 +139,14 @@
   "sec_data_title": "My data",
   "sec_data_text": "Download everything that is stored about you and your profiles as one file.",
   "sec_data_btn": "Download my data",
-  "sec_data_done": "The file learnquest-my-data.json was downloaded."
+  "sec_data_done": "The file learnquest-my-data.json was downloaded.",
+  "forgot_link": "Forgot your password?",
+  "forgot_help": "Enter your registered email. We send you a link to choose a new password.",
+  "forgot_button": "Send me the link",
+  "forgot_sent": "If this email has an account, the link is on its way. It works for 30 minutes. Please also look in the spam folder.",
+  "reset_title": "Choose a new password",
+  "reset_button": "Save the new password",
+  "reset_done": "Your new password is saved. You can sign in now.",
+  "reset_bad_link": "This link is no longer valid. Please ask for a new one on the login page.",
+  "reset_to_login": "To the login"
 }

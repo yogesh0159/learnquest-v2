@@ -1,11 +1,13 @@
+const crypto = require("crypto");
 const express = require("express");
 const { nanoid } = require("nanoid");
 const db = require("../db");
 const { signToken, requireAuth, hashPin, verifyPin, hashPassword, verifyPassword, needsRehash, DUMMY_PIN_HASH } = require("../utils/auth");
 const guard = require("../utils/login-guard");
 const logger = require("../utils/logger");
+const mail = require("../utils/mail");
 const asyncRoute = require("../utils/async-route");
-const { authLimiter, signupLimiter, pinLoginLimiter, writeLimiter, clientAddress } = require("../utils/rate-limit");
+const { authLimiter, forgotLimiter, signupLimiter, pinLoginLimiter, writeLimiter, clientAddress } = require("../utils/rate-limit");
 const { isNonEmptyString, isValidEmail, passwordProblem, isValidPin, isOneOf, asString, cleanText } = require("../utils/validate");
 
 const router = express.Router();
@@ -72,6 +74,58 @@ router.post("/parent/login", authLimiter, asyncRoute(async (req, res) => {
 
   const token = signToken({ id: parent.id, role: "parent", tv: parent.token_version });
   res.json({ token, parent: { id: parent.id, name: parent.name, email: parent.email } });
+}));
+
+// ---------------------------------------------------------------------------
+// Forgot password.  The link works once, for 30 minutes; only a hash of its code is stored.
+// ---------------------------------------------------------------------------
+const RESET_MS = 30 * 60 * 1000;
+const hashCode = (code) => crypto.createHash("sha256").update(code).digest("hex");       // the code has 256 random bits, so a fast hash is enough
+
+/** What the login page may offer (the form appears only when the server can send emails). */
+router.get("/options", (req, res) => res.json({ passwordReset: mail.mailReady() }));
+
+async function sendResetLink(email, lang) {
+  const parent = await db.one("SELECT id, name, email FROM parents WHERE email = ?", [email]);
+  if (!parent) return;
+  const now = Date.now();
+  await db.run("DELETE FROM password_resets WHERE created_ms < ?", [now - 24 * 3600 * 1000]);
+  const recent = await db.one("SELECT COUNT(*) AS n FROM password_resets WHERE parent_id = ? AND created_ms > ?", [parent.id, now - 3600 * 1000]);
+  if (Number(recent?.n || 0) >= 3) return;                                              // nobody can fill somebody's mailbox
+  const code = crypto.randomBytes(32).toString("base64url");
+  await db.run("INSERT INTO password_resets (id, parent_id, created_ms, expires_ms) VALUES (?, ?, ?, ?)", [hashCode(code), parent.id, now, now + RESET_MS]);
+  await mail.send(parent.email, "reset", lang, parent.name, `/reset-password.html#token=${code}`);
+}
+router.post("/parent/forgot", forgotLimiter, asyncRoute(async (req, res) => {
+  if (!mail.mailReady()) return res.status(503).json({ error: "Please write to us from your registered email address", code: "MAIL_OFF" });
+  const email = asString(req.body?.email, { maxLength: 255 }).toLowerCase();
+  if (!isValidEmail(email)) return res.status(400).json({ error: "Please enter a valid email" });
+  // The answer comes first and is always the same: neither its text nor its time tells whether somebody has an account here.
+  res.json({ ok: true });
+  sendResetLink(email, isOneOf(req.body?.language, ["en", "hi", "mr"]) ? req.body.language : "en").catch((err) => logger.error({ event: "reset_failed", err: err.message }, "security"));
+}));
+router.post("/parent/reset", authLimiter, asyncRoute(async (req, res) => {
+  const code = typeof req.body?.token === "string" && /^[A-Za-z0-9_-]{43}$/.test(req.body.token) ? req.body.token : "";
+  const bad = () => res.status(400).json({ error: "This link is no longer valid. Please ask for a new one.", code: "BAD_LINK" });
+  if (!code) return bad();
+  const id = hashCode(code); const row = await db.one("SELECT parent_id, expires_ms FROM password_resets WHERE id = ?", [id]);
+  const parent = row && Number(row.expires_ms) > Date.now() ? await db.one("SELECT id, name, email FROM parents WHERE id = ?", [row.parent_id]) : null;
+  if (!parent) return bad();
+  const problem = passwordProblem(req.body?.newPassword, parent);
+  if (problem) return res.status(400).json({ error: problem, code: "WEAK_PASSWORD" });       // the link stays valid for another try
+  const hash = await hashPassword(req.body.newPassword);
+  const done = await db.transaction(async (tx) => {
+    const used = await tx.run("DELETE FROM password_resets WHERE id = ?", [id]);           // of two requests at the same moment only one gets a row
+    if (!used.changes) return false;
+    await tx.run("DELETE FROM password_resets WHERE parent_id = ?", [parent.id]);
+    await tx.run("UPDATE parents SET password_hash = ?, token_version = token_version + 1 WHERE id = ?", [hash, parent.id]);
+    return true;
+  });
+  if (!done) return bad();
+  await guard.clear(guard.keyFor("pa", `${parent.email}|${clientAddress(req)}`), guard.keyFor("pe", parent.email), guard.keyFor("re", parent.id));
+  logger.info({ event: "parent_password_reset" }, "security");
+  res.json({ ok: true });
+  mail.send(parent.email, "changed", isOneOf(req.body?.language, ["en", "hi", "mr"]) ? req.body.language : "en", parent.name, "/parent.html");
 }));
 
 /** "Sign out on every device": every login of the parent and of all profiles stops working at once. */

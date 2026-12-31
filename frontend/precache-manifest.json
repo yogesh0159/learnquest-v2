@@ -1,7 +1,7 @@
 {
- "version": "02eaddd183e6",
+ "version": "b35fa73a5c53",
  "assetsVersion": "e39952a84472",
- "shellBytes": 3579945,
+ "shellBytes": 3588519,
  "packBytes": 26807796,
  "shell": [
   {
@@ -121,8 +121,8 @@
   },
   {
    "url": "/js/api.js",
-   "hash": "afb91dc71de5",
-   "bytes": 7066
+   "hash": "175bbf32224e",
+   "bytes": 7538
   },
   {
    "url": "/js/asset-gallery.js",
@@ -576,18 +576,18 @@
   },
   {
    "url": "/locales/en.json",
-   "hash": "f6a239803b10",
-   "bytes": 7027
+   "hash": "80b513f156c2",
+   "bytes": 7624
   },
   {
    "url": "/locales/hi.json",
-   "hash": "a6f68b20fc1b",
-   "bytes": 12511
+   "hash": "47d38cbd1a10",
+   "bytes": 13602
   },
   {
    "url": "/locales/mr.json",
-   "hash": "807843ebd358",
-   "bytes": 12277
+   "hash": "47ae6ddca3b8",
+   "bytes": 13320
   },
   {
    "url": "/manifest.webmanifest",
@@ -611,13 +611,13 @@
   },
   {
    "url": "/parent.html",
-   "hash": "293b3f7a7875",
-   "bytes": 8054
+   "hash": "fd630116685f",
+   "bytes": 9993
   },
   {
    "url": "/privacy.html",
-   "hash": "01e07791e06c",
-   "bytes": 7455
+   "hash": "c4b5922d5ea5",
+   "bytes": 7630
   },
   {
    "url": "/profile-setup.html",
@@ -633,6 +633,11 @@
    "url": "/reference-studio.html",
    "hash": "80ac79fb9c50",
    "bytes": 6555
+  },
+  {
+   "url": "/reset-password.html",
+   "hash": "70da913d7dfc",
+   "bytes": 3257
   },
   {
    "url": "/rewards.html",

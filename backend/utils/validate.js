@@ -2,7 +2,6 @@
 // Keeps request-parsing rules consistent instead of re-implementing
 // ad-hoc String()/Number() checks in every route file.
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PIN_RE = /^\d{4}$/;
 
 function asString(value, { trim = true, maxLength = 500 } = {}) {
@@ -18,8 +17,12 @@ function isNonEmptyString(value, { minLength = 1, maxLength = 500 } = {}) {
 }
 
 function isValidEmail(value) {
-  const str = asString(value, { maxLength: 255 }).toLowerCase();
-  return EMAIL_RE.test(str) && str.length <= 255;
+  // Checked in simple steps instead of one long pattern: takes the same short time for every input.
+  const str = asString(value, { maxLength: 255 });
+  const at = str.indexOf("@");
+  if (at < 1 || at !== str.lastIndexOf("@") || /[\s<>,;:"()\\[\]]/.test(str)) return false;
+  const parts = str.slice(at + 1).split(".");
+  return parts.length >= 2 && parts.every((part) => part.length > 0);
 }
 
 function isValidPin(value) {

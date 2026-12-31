@@ -295,3 +295,12 @@ CREATE TABLE IF NOT EXISTS login_guard (
   last_failed_ms INTEGER NOT NULL DEFAULT 0,
   locked_until_ms INTEGER NOT NULL DEFAULT 0
 );
+
+-- "forgot password" links (backend/routes/auth.js); the id is the hash of the code in the link, the code itself is only in the email
+CREATE TABLE IF NOT EXISTS password_resets (
+  id TEXT PRIMARY KEY,
+  parent_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE,
+  created_ms INTEGER NOT NULL,
+  expires_ms INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_password_resets_parent ON password_resets(parent_id);
