@@ -39,6 +39,6 @@
     "pages:test": "node scripts/test-pages.mjs site /"
   },
   "dependencies": {
-    "three": "0.185.1"
+    "three": "0.188.0"
   }
 }
