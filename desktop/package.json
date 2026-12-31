@@ -14,9 +14,10 @@
     "dist:linux": "npm run prepare-app && electron-builder --linux"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
   },
+  "overrides": { "semver@^7": "^7.8.6" },
   "build": {
     "appId": "com.learnquest.junglerun",
     "productName": "LearnQuest Jungle Run",
