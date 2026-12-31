@@ -49,7 +49,18 @@
           </div>
           <div id="loginError" class="error-text hidden" data-i18n="parent_auth_error"></div>
           <button type="submit" class="btn btn-primary btn-block" data-i18n="parent_login_button">Log In</button>
-          <p class="center muted" style="font-size:.85rem;margin:12px 0 0"><span data-i18n="forgot_text">Forgot your password? Write from your registered email to</span> <a href="mailto:chavansir12@gmail.com?subject=LearnQuest%20password">chavansir12@gmail.com</a></p>
+          <p id="forgotLink" class="center hidden" style="margin:12px 0 0"><a href="#" role="button" data-i18n="forgot_link">Forgot your password?</a></p>
+          <p id="forgotMail" class="center muted" style="font-size:.85rem;margin:12px 0 0"><span data-i18n="forgot_text">Forgot your password? Write from your registered email to</span> <a href="mailto:chavansir12@gmail.com?subject=LearnQuest%20password">chavansir12@gmail.com</a></p>
+        </form>
+
+        <form id="forgotForm" class="hidden">
+          <p class="muted" data-i18n="forgot_help">Enter your registered email. We send you a link to choose a new password.</p>
+          <div class="field">
+            <label for="forgotEmail" data-i18n="parent_email_label">Email</label>
+            <input type="email" id="forgotEmail" autocomplete="username" required>
+          </div>
+          <p id="forgotMsg" class="hidden" role="status" style="font-weight:700"></p>
+          <button type="submit" class="btn btn-primary btn-block" data-i18n="forgot_button">Send me the link</button>
         </form>
 
         <form id="signupForm" class="hidden">
@@ -84,11 +95,24 @@
   const loginForm = document.getElementById("loginForm");
   const signupForm = document.getElementById("signupForm");
 
+  /* forgot password: offered only when the server can send emails */
+  const forgotForm = document.getElementById("forgotForm");
+  api.authOptions().then((o) => { if (o.passwordReset) { document.getElementById("forgotLink").classList.remove("hidden"); document.getElementById("forgotMail").classList.add("hidden"); } }).catch(() => {});
+  document.querySelector("#forgotLink a").onclick = (e) => { e.preventDefault(); document.getElementById("forgotEmail").value = document.getElementById("loginEmail").value; loginForm.classList.add("hidden"); forgotForm.classList.remove("hidden"); };
+  forgotForm.addEventListener("submit", async (e) => {
+    e.preventDefault(); const msg = document.getElementById("forgotMsg"), button = forgotForm.querySelector("button");
+    button.disabled = true; setTimeout(() => { button.disabled = false; }, 20000);
+    try { await api.forgotPassword(document.getElementById("forgotEmail").value); msg.textContent = t("forgot_sent"); } catch (err) { msg.textContent = err.message; button.disabled = false; }
+    msg.classList.remove("hidden");
+  });
+
   tabLogin.onclick = () => {
+    forgotForm.classList.add("hidden");
     tabLogin.classList.add("active"); tabSignup.classList.remove("active");
     loginForm.classList.remove("hidden"); signupForm.classList.add("hidden");
   };
   tabSignup.onclick = () => {
+    forgotForm.classList.add("hidden");
     tabSignup.classList.add("active"); tabLogin.classList.remove("active");
     signupForm.classList.remove("hidden"); loginForm.classList.add("hidden");
   };

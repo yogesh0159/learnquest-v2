@@ -33,13 +33,16 @@ async function apiRequest(path, { method = "GET", body, auth = true } = {}) {
 const api = {
   parentSignup: (payload) => apiRequest("/auth/parent/signup", { method: "POST", body: payload, auth: false }),
   parentLogin: (payload) => apiRequest("/auth/parent/login", { method: "POST", body: payload, auth: false }),
+  authOptions: () => apiRequest("/auth/options", { auth: false }),
+  forgotPassword: (email) => apiRequest("/auth/parent/forgot", { method: "POST", body: { email, language: localStorage.getItem("lq_lang") || "en" }, auth: false }),
+  resetPassword: (token, newPassword) => apiRequest("/auth/parent/reset", { method: "POST", body: { token, newPassword, language: localStorage.getItem("lq_lang") || "en" }, auth: false }),
   childCreate: (payload) => apiRequest("/auth/child/create", { method: "POST", body: payload }),
   childList: () => apiRequest("/auth/child/list"),
   // data deletion (parent only; the wrong-password answer is 403, so it does not sign the parent out)
   deleteChild: (childId) => apiRequest(`/parent/child/${encodeURIComponent(childId)}`, { method: "DELETE" }),
   deleteAccount: (password) => apiRequest("/parent/account", { method: "DELETE", body: { password } }),
   // account security (parent)
-  changePassword: (currentPassword, newPassword) => apiRequest("/parent/password", { method: "POST", body: { currentPassword, newPassword } }),
+  changePassword: (currentPassword, newPassword) => apiRequest("/parent/password", { method: "POST", body: { currentPassword, newPassword, language: localStorage.getItem("lq_lang") || "en" } }),
   logoutAll: () => apiRequest("/auth/parent/logout-all", { method: "POST" }),
   newChildPin: (childId, pin) => apiRequest(`/parent/child/${encodeURIComponent(childId)}/pin`, { method: "POST", body: { pin } }),
   exportData: () => apiRequest("/parent/export"),

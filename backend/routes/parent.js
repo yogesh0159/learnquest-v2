@@ -4,6 +4,7 @@ const db = require("../db");
 const { requireAuth, signToken, hashPin, hashPassword, verifyPassword } = require("../utils/auth");
 const guard = require("../utils/login-guard");
 const logger = require("../utils/logger");
+const mail = require("../utils/mail");
 const asyncRoute = require("../utils/async-route");
 const { authLimiter, writeLimiter } = require("../utils/rate-limit");
 const { cleanText, isValidPin, passwordProblem, clampInt } = require("../utils/validate");
@@ -316,7 +317,9 @@ router.post("/password", authLimiter, requireAuth("parent"), asyncRoute(async (r
   const problem = passwordProblem(req.body?.newPassword, parent) || (req.body.newPassword === req.body.currentPassword ? "Please choose a new password" : null);
   if (problem) return res.status(400).json({ error: problem, code: "WEAK_PASSWORD" });
   await db.run("UPDATE parents SET password_hash = ?, token_version = token_version + 1 WHERE id = ?", [await hashPassword(req.body.newPassword), parent.id]);
+  await db.run("DELETE FROM password_resets WHERE parent_id = ?", [parent.id]);
   logger.info({ event: "parent_password_changed" }, "security");
+  mail.send(parent.email, "changed", ["en", "hi", "mr"].includes(req.body?.language) ? req.body.language : "en", parent.name, "/parent.html");
   const tv = Number((await db.one("SELECT token_version FROM parents WHERE id = ?", [parent.id])).token_version);
   res.json({ ok: true, token: signToken({ id: parent.id, role: "parent", tv }) });
 }));

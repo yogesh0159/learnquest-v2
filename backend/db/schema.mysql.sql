@@ -319,3 +319,13 @@ CREATE TABLE IF NOT EXISTS login_guard (
   last_failed_ms BIGINT NOT NULL DEFAULT 0,
   locked_until_ms BIGINT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- "forgot password" links (backend/routes/auth.js); the id is the hash of the code in the link, the code itself is only in the email
+CREATE TABLE IF NOT EXISTS password_resets (
+  id VARCHAR(64) PRIMARY KEY,
+  parent_id VARCHAR(64) NOT NULL,
+  created_ms BIGINT NOT NULL,
+  expires_ms BIGINT NOT NULL,
+  INDEX idx_password_resets_parent (parent_id),
+  CONSTRAINT fk_password_resets_parent FOREIGN KEY (parent_id) REFERENCES parents(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

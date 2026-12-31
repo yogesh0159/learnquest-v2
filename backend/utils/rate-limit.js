@@ -20,7 +20,8 @@ const byAddress = (req) => clientAddress(req);
 const apiLimiter = limiter({ windowMs: 60 * 1000, limit: 300 });                                                    // everything
 const authLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 30, keyGenerator: byAddress, skipSuccessfulRequests: true, message: { error: "Too many attempts. Please wait a few minutes and try again.", code: "SLOW_DOWN" } });      // wrong tries only
 const signupLimiter = limiter({ windowMs: 60 * 60 * 1000, limit: 40, keyGenerator: byAddress, message: { error: "Too many new accounts from this network. Please try again in an hour.", code: "SLOW_DOWN" } });
+const forgotLimiter = limiter({ windowMs: 60 * 60 * 1000, limit: 15, keyGenerator: byAddress });                          // every call may send an email
 const pinLoginLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 40, keyGenerator: byAddress, skipSuccessfulRequests: true, message: { error: "Too many PIN attempts. Please wait a few minutes and try again.", code: "SLOW_DOWN" } });
 const writeLimiter = limiter({ windowMs: 60 * 60 * 1000, limit: 240 });                                               // saving runs, tasks and profiles
 
-module.exports = { apiLimiter, authLimiter, signupLimiter, pinLoginLimiter, writeLimiter, clientAddress, clientKey };
+module.exports = { apiLimiter, authLimiter, forgotLimiter, signupLimiter, pinLoginLimiter, writeLimiter, clientAddress, clientKey };

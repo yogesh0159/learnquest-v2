@@ -120,7 +120,7 @@ try {
   for (const file of ['backend/db/schema.sqlite.sql','backend/db/schema.mysql.sql']) {
     const sql = read(file);
     const tables = [...sql.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-zA-Z0-9_]+)/gi)].map((x) => x[1]);
-    assert(new Set(tables).size === 22, `${file} defines 22 tables`);
+    assert(new Set(tables).size === 23, `${file} defines 23 tables`);
     for (const required of ['parents','children','questions','game_levels','child_level_progress','game_runs','game_run_answers','game_run_think_time','level_run_stats','child_equipped_rewards','mission_sessions','mission_attempts','jungle_runs','jungle_subject_stats']) {
       assert(tables.includes(required), `${file} includes ${required}`);
     }
