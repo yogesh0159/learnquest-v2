@@ -30,11 +30,17 @@ test("detects web, installed web app, Android app, iPhone, iPad, Windows, Mac an
 test("the server address is only accepted as scheme://host[:port] (no javascript:, no paths, no spaces)", () => {
   for (const [input, want] of [["https://api.example.com/", "https://api.example.com"], ["https://api.example.com/api", "https://api.example.com"], ["http://192.168.1.5:4000", "http://192.168.1.5:4000"], ["javascript:alert(1)", ""], ["https://x.com/some/path", ""], ["ftp://x.com", ""], ["https://a b.com", ""], ["", ""]]) assert.equal(P.normalizeBase(input), want, input);
 });
-test("?api= is remembered for next time, the app shell's setting wins, and storage failures are harmless", () => {
-  const store = new Map(); const ls = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
-  assert.equal(P.resolveConfig({ location: { href: "https://x.test/?api=https://srv.example.com" }, localStorage: ls }).apiBase, "https://srv.example.com");
-  assert.equal(P.resolveConfig({ location: { href: "https://x.test/" }, localStorage: ls }).apiBase, "https://srv.example.com");
-  assert.equal(P.resolveConfig({ location: { href: "https://x.test/?api=https://other.com" }, localStorage: ls, LQ_NATIVE_CONFIG: { apiBase: "https://shell.example.com" } }).apiBase, "https://shell.example.com");
+test("?api= in a link can never send a password to another server: ignored on every public page, also when it was saved earlier", () => {
+  const store = new Map([["lq_api_base", "https://evil.example"]]); const ls = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  for (const href of ["https://yogesh0159.github.io/learnquest-v2/?api=https://evil.example", "https://x.up.railway.app/parent.html?api=https://evil.example", "https://localhost.evil.example/?api=https://evil.example"]) assert.equal(P.resolveConfig({ location: { href }, localStorage: ls }).apiBase, "", href);
+  assert.equal(store.size, 0, "an address saved by an older version is removed");
+  assert.equal(P.resolveConfig({ location: { href: "https://localhost/?api=https://evil.example" }, localStorage: ls, LQ_NATIVE_CONFIG: { apiBase: "https://shell.example.com" } }).apiBase, "https://shell.example.com");
+});
+test("?api= is remembered on a developer's own computer, the app shell's setting wins, and storage failures are harmless", () => {
+  const store = new Map(); const ls = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  assert.equal(P.resolveConfig({ location: { href: "http://localhost:4000/?api=https://srv.example.com" }, localStorage: ls }).apiBase, "https://srv.example.com");
+  assert.equal(P.resolveConfig({ location: { href: "http://localhost:4000/" }, localStorage: ls }).apiBase, "https://srv.example.com");
+  assert.equal(P.resolveConfig({ location: { href: "http://localhost:4000/?api=https://other.com" }, localStorage: ls, LQ_NATIVE_CONFIG: { apiBase: "https://shell.example.com" } }).apiBase, "https://shell.example.com");
   assert.equal(P.resolveConfig({ location: { href: "bad" }, localStorage: { getItem() { throw new Error("blocked"); } } }).apiBase, "");
 });
 

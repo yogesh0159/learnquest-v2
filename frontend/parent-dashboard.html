@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="LearnQuest" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" /><link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" />
 <title>Parent Dashboard — LearnQuest</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/components.css">
 <style>
@@ -33,6 +33,7 @@
 </style>
 <script src="/js/pwa.js" defer></script>
 <script src="js/site-nav.js" defer></script>
+<style>.secform { max-width:340px; } .secform label { display:block; font-weight:700; margin:8px 0 4px; } .secform input { width:100%; box-sizing:border-box; padding:10px 12px; border:2px solid var(--leaf-light); border-radius:12px; font:inherit; }</style>
 </head>
 <body>
   <div class="screen">
@@ -133,7 +134,23 @@
         <summary style="cursor:pointer;font-weight:800" data-i18n="privacy_title">Privacy and account</summary>
         <p class="mt-16"><a href="privacy.html" data-i18n="privacy_link">Read the privacy policy</a></p>
 
-        <h3 class="mt-16" data-i18n="delete_child_title">Delete a child profile</h3>
+        <h3 class="mt-16" data-i18n="sec_pin_title">New PIN for this profile</h3>
+        <p class="muted" data-i18n="sec_pin_text">If the PIN is forgotten, locked after wrong tries, or known to somebody else. The profile shown above is signed out everywhere.</p>
+        <form id="pinForm" class="secform" autocomplete="off"><label for="newPin" data-i18n="profile_pin_label">Set a 4-digit PIN</label><input type="password" id="newPin" autocomplete="new-password" inputmode="numeric" maxlength="4" pattern="\d{4}" required><button type="submit" class="btn btn-ghost btn-sm mt-16" data-i18n="sec_pin_btn">Save the new PIN</button></form>
+
+        <h3 class="mt-24" data-i18n="sec_pw_title">Change my password</h3>
+        <form id="pwForm" class="secform"><label for="pwOld" data-i18n="sec_pw_old">Current password</label><input type="password" id="pwOld" autocomplete="current-password" required><label for="pwNew" data-i18n="sec_pw_new">New password (at least 8 characters)</label><input type="password" id="pwNew" autocomplete="new-password" minlength="8" maxlength="72" required><button type="submit" class="btn btn-ghost btn-sm mt-16" data-i18n="sec_pw_btn">Change password</button></form>
+
+        <h3 class="mt-24" data-i18n="sec_out_title">Sign out on every device</h3>
+        <p class="muted" data-i18n="sec_out_text">Use this if a phone is lost or sold. You and all profiles have to sign in again.</p>
+        <button type="button" class="btn btn-ghost btn-sm" id="outAllBtn" data-i18n="sec_out_btn">Sign out everywhere</button>
+
+        <h3 class="mt-24" data-i18n="sec_data_title">My data</h3>
+        <p class="muted" data-i18n="sec_data_text">Download everything that is stored about you and your profiles as one file.</p>
+        <button type="button" class="btn btn-ghost btn-sm" id="exportBtn" data-i18n="sec_data_btn">Download my data</button>
+        <p id="secMsg" class="plan-callout hidden" role="status"></p>
+
+        <h3 class="mt-24" data-i18n="delete_child_title">Delete a child profile</h3>
         <p class="muted" data-i18n="delete_child_text">Removes the profile and all progress of the child shown above. It cannot be undone.</p>
         <button class="btn btn-ghost btn-sm" id="delChildBtn" data-i18n="delete_child_btn">Delete this child's profile and data</button>
         <button class="btn btn-sm hidden" id="delChildSure" style="background:#c0392b;color:#fff"></button>
@@ -142,7 +159,7 @@
 
         <h3 class="mt-24" data-i18n="delete_account_title">Delete my account</h3>
         <p class="muted" data-i18n="delete_account_text">This permanently deletes your parent account, every child profile and all their progress. It cannot be undone.</p>
-        <form id="delAccountForm" autocomplete="off">
+        <form id="delAccountForm" class="secform" autocomplete="off">
           <label for="delPassword" data-i18n="delete_account_password">Type your password to confirm</label>
           <input type="password" id="delPassword" required autocomplete="current-password">
           <div id="delAccountError" class="error-text hidden"></div>
@@ -225,10 +242,10 @@
     else html += `No major weak topic is visible in the current data. Keep practice varied and consistent.`;
     html += `</div>`;
     if (focus.length) {
-      html += `<div style="margin-top:12px;"><b>🎯 Focus next</b><div class="focus-list">${focus.map((f) => `<span class="focus-chip">${f.subject}: ${f.topic} · ${f.accuracy}%</span>`).join("")}</div></div>`;
+      html += `<div style="margin-top:12px;"><b>🎯 Focus next</b><div class="focus-list">${focus.map((f) => `<span class="focus-chip">${esc(f.subject)}: ${esc(f.topic)} · ${f.accuracy}%</span>`).join("")}</div></div>`;
     }
     if (strong.length) {
-      html += `<div style="margin-top:12px;"><b>🌟 Current strengths</b><div class="focus-list">${strong.map((s) => `<span class="strength-chip">${s.subject} · ${s.accuracy}%</span>`).join("")}</div></div>`;
+      html += `<div style="margin-top:12px;"><b>🌟 Current strengths</b><div class="focus-list">${strong.map((s) => `<span class="strength-chip">${esc(s.subject)} · ${s.accuracy}%</span>`).join("")}</div></div>`;
     }
     document.getElementById("planGuidance").innerHTML = html;
   }
@@ -275,7 +292,7 @@
       const row = document.createElement("div");
       row.className = "subject-bar-row";
       row.innerHTML = `
-        <div class="label-row"><span>${s.subject}</span><span>${s.accuracy !== null ? s.accuracy + "%" : "—"}</span></div>
+        <div class="label-row"><span>${esc(s.subject)}</span><span>${s.accuracy !== null ? s.accuracy + "%" : "—"}</span></div>
         <div class="bar-track"><div class="bar-fill" style="width:${s.accuracy || 0}%"></div></div>
       `;
       bars.appendChild(row);
@@ -283,7 +300,7 @@
 
     const weak = document.getElementById("weakTopics");
     weak.innerHTML = d.weakTopics.length
-      ? d.weakTopics.map((w) => `<span class="weak-topic-chip">⚠️ ${w.subject || "Learning"}: ${w.topic} (${w.accuracy}%)</span>`).join("")
+      ? d.weakTopics.map((w) => `<span class="weak-topic-chip">⚠️ ${esc(w.subject || "Learning")}: ${esc(w.topic)} (${w.accuracy}%)</span>`).join("")
       : `<p class="muted">No repeated weak topic detected yet.</p>`;
 
     renderTaskList();
@@ -379,6 +396,17 @@
       msg.textContent = t("delete_child_done"); msg.classList.remove("hidden"); await loadChildren();
     } catch (e) { msg.textContent = e.message; msg.classList.remove("hidden"); resetChild(); }
   };
+  function say(text) { var m = $("secMsg"); m.textContent = text; m.classList.remove("hidden"); m.scrollIntoView({ block: "center" }); }
+  function secure(work) { return async function (e) { if (e) e.preventDefault(); try { await work(); } catch (ex) { say(ex.code === "WRONG_PASSWORD" ? t("delete_wrong_password") : ex.message); } }; }
+  $("pinForm").addEventListener("submit", secure(async function () {
+    var c = children.find(function (x) { return x.id === selectedChildId; }); if (!c) return say(t("parent_no_children"));
+    await api.newChildPin(c.id, $("newPin").value.trim()); $("pinForm").reset(); say(t("sec_pin_done", { name: c.name }));
+  }));
+  $("pwForm").addEventListener("submit", secure(async function () { var r = await api.changePassword($("pwOld").value, $("pwNew").value); saveSession(r.token, "parent"); $("pwForm").reset(); say(t("sec_pw_done")); }));
+  $("outAllBtn").addEventListener("click", secure(async function () { await api.logoutAll(); clearSession(); window.location.href = "parent.html"; }));
+  $("exportBtn").addEventListener("click", secure(async function () {
+    var data = await api.exportData(); var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "learnquest-my-data.json"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say(t("sec_data_done"));
+  }));
   $("delAccountForm").addEventListener("submit", async function (e) {
     e.preventDefault(); var err = $("delAccountError"); err.classList.add("hidden");
     try {

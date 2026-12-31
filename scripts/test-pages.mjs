@@ -1,6 +1,7 @@
 // Checks a built GitHub Pages site:  node scripts/test-pages.mjs site /REPO-NAME/
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 const dir = path.resolve(process.argv[2] || "site"); let base = process.argv[3] || "/"; if (!base.endsWith("/")) base += "/";
 const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p, o) : o.push(p); } return o; };
@@ -31,5 +32,11 @@ test("no link in the site points to a page that is not in the site", () => {
 test("offline file list: every file exists, URLs start with the base, the shell is small, 15 models", () => { const pm = JSON.parse(fs.readFileSync(path.join(dir, "precache-manifest.json"), "utf8"));
   for (const e of [...pm.shell, ...pm.offlinePack]) { assert.ok(e.url.startsWith(base), e.url); assert.ok(e.url === base || exists(e.url), e.url); } assert.ok(pm.shellBytes < 6e6 && pm.offlinePack.length === 15); });
 test("the installable-app manifest lives under the base: id, start page and scope; icons exist", () => { const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.webmanifest"), "utf8")); for (const k of ["id", "start_url", "scope"]) assert.ok(m[k].startsWith(base), k + " " + m[k]); for (const i of m.icons) assert.ok(exists(i.src), i.src); assert.ok(!(m.shortcuts || []).some((s) => /parent/.test(s.url))); });
+test("every page carries the script rules: no inline script without its fingerprint, no code from other servers, a privacy page", () => {
+  for (const f of files.filter((x) => x.endsWith(".html"))) { const s = fs.readFileSync(f, "utf8"); const csp = s.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1]; assert.ok(csp, f); const script = csp.match(/script-src ([^;]+)/)[1];
+    assert.ok(!/unsafe-inline|unsafe-eval'(?<!wasm-unsafe-eval')|https?:/.test(script), script); assert.ok(!/<[a-z][^>]*\son[a-z]+\s*=/i.test(s), path.basename(f) + ": inline handler");
+    for (const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) if (!/\bsrc=/.test(m[1])) assert.ok(script.includes(crypto.createHash("sha256").update(m[2]).digest("base64")), path.basename(f)); }
+  for (const f of text) assert.ok(!/fonts\.googleapis|cdn\.jsdelivr|unpkg\.com/.test(fs.readFileSync(f, "utf8")), path.basename(f) + ": other servers");
+  assert.ok(exists(base + "privacy.html") && exists(base + "assets/share/learnquest-share.jpg")); });
 test("service worker and its registration use the base", () => { const sw = fs.readFileSync(path.join(dir, "sw.js"), "utf8"), pwa = fs.readFileSync(path.join(dir, "js/pwa.js"), "utf8"); assert.ok(sw.includes(base + "precache-manifest.json") && sw.includes(base + "offline.html") && sw.includes("/api/")); assert.ok(pwa.includes(`register("${base}sw.js")`)); });
 console.log(`\n${passed} tests passed (${files.length} files)`);

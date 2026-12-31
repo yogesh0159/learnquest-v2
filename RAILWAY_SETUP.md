@@ -13,6 +13,7 @@ The Android app and the website talk to this server for parent accounts, child p
 | `NODE_ENV` | `production` |
 | `JWT_SECRET` | a long random text (32+ characters). Use the one in `android-keys/RAILWAY_VARIABLES.txt` if you got it, or generate your own. Never share it, never change it later (everyone gets logged out). |
 | `MYSQL_URL` | `${{MySQL.MYSQL_URL}}` (type exactly this; Railway fills it in. If your database service has another name, use that name instead of `MySQL`) |
+| `KEEP_ROOT` | normally not set. Only if the server cannot read its own files: `1` |
 | `APP_ORIGINS` | `1` (lets the Android app talk to the server) |
 | `ALLOWED_ORIGINS` | only if you also use the GitHub Pages site with accounts: `https://yogesh0159.github.io` |
 

@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const source = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8") + fs.readFileSync(path.join(__dirname, "../utils/csp.js"), "utf8");
 
 test("CSP blocks framing and constrains base tags and form submissions", () => {
   assert.match(source, /baseUri: \["'self'"\]/);

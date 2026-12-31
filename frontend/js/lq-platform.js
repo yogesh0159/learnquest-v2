@@ -34,10 +34,21 @@
     };
   }
 
-  /** Where do the API calls go?  native shell setting > ?api= (remembered) > saved value > same server. */
+  /** Is this page opened from the computer of a developer?  Only there the address of the server may be changed with ?api= . */
+  function isLocalPage(env) {
+    var host = ""; try { host = new URL(env.location.href).hostname; } catch (e) { return false; }
+    return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || /\.localhost$/.test(host);
+  }
+
+  /**
+   * Where do the API calls go?  native shell setting > (local page only) ?api= / saved value > same server.
+   * On a public website ?api= is ignored: otherwise a prepared link could send a parent's password to somebody else's server.
+   */
   function resolveConfig(env) {
     env = env || {}; var store = null; try { store = env.localStorage; } catch (e) { store = null; }
     var fromShell = env.LQ_NATIVE_CONFIG && env.LQ_NATIVE_CONFIG.apiBase;
+    var local = isLocalPage(env);
+    if (!local) { try { if (store) store.removeItem("lq_api_base"); } catch (e) { /* storage blocked */ } return { apiBase: normalizeBase(fromShell) }; }
     var fromUrl = ""; try { fromUrl = new URL(env.location.href).searchParams.get("api") || ""; } catch (e) { fromUrl = ""; }
     var saved = ""; try { saved = (store && store.getItem("lq_api_base")) || ""; } catch (e) { saved = ""; }
     var base = normalizeBase(fromShell || fromUrl || saved);

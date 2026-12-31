@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."); const fe = path.join(root, "frontend");
@@ -13,7 +14,7 @@ const arg = (name, def) => { const i = process.argv.indexOf(name); return i > 0 
 let base = arg("--base", process.env.PAGES_BASE || "/"); if (!base.startsWith("/")) base = "/" + base; if (!base.endsWith("/")) base += "/";
 const out = path.resolve(root, arg("--out", "site"));
 
-const PAGES = ["jungle-local-preview.html", "offline.html"];                       // players get the game; the self-check and the 3D lab are developer tools
+const PAGES = ["jungle-local-preview.html", "offline.html", "privacy.html"];                       // players get the game; the self-check and the 3D lab are developer tools
 const SKIP_DIRS = ["assets/reference", "assets/jungle/reference", "assets/jungle/path", "assets/characters", "docs"];
 const SKIP_FILES = new Set(["js/explorer.js", "js/asset-gallery.js", "js/reference-studio.js", "js/selftest.js", "js/character-lab.js", "js/site-nav.js", "precache-manifest.json"]);
 const TEXT = /\.(html|js|mjs|css|json|webmanifest|svg|txt)$/i;
@@ -37,6 +38,7 @@ const DEAD = "(?:explorer|profile-setup|reference-studio|parent|parent-dashboard
 for (const page of [...PAGES, "index.html"].filter((p) => p.endsWith(".html"))) { const f = path.join(out, page); if (!fs.existsSync(f)) continue; let s = fs.readFileSync(f, "utf8");
   s = s.replace(new RegExp(`\\s*<p>\\s*<a href="/?${DEAD}\\.html">[^<]*</a>\\s*</p>`, "g"), "");                                  // a whole line that only links to a missing page
   s = s.replace(new RegExp(`href="/?${DEAD}\\.html"`, "g"), 'href="jungle-local-preview.html"').replace("&larr; Hub", "&larr; Game").replace("\u2190 Back to Profile", "\u2190 Back to the game");
+  s = s.replace(/<a href="delete-account\.html"[^>]*>([\s\S]*?)<\/a>/g, "$1");                                                   // accounts exist on the server version only
   fs.writeFileSync(f, s); }
 
 // move every root-absolute path under the base
@@ -62,6 +64,13 @@ else { const mm = JSON.parse(fs.readFileSync(mf, "utf8")); fs.writeFileSync(mf, 
   fs.writeFileSync(f, s);
   const g = path.join(out, "jungle-local-preview.html"); let h = fs.readFileSync(g, "utf8");
   fs.writeFileSync(g, h.replace(/\s*<a [^>]*data-family[^>]*>[^<]*<\/a>/g, "")); }
+
+// GitHub Pages cannot send security headers, so every page carries the same script rules as the server inside the page (backend/utils/csp.js).
+// Done last: the fingerprints must belong to the final text of the inline scripts.
+{ const { inlineScriptHashes, policy, toText } = createRequire(import.meta.url)("../backend/utils/csp.js");
+  for (const page of fs.readdirSync(out).filter((p) => p.endsWith(".html"))) { const f = path.join(out, page); const s = fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"); const { frameAncestors, ...rules } = policy({ hashes: inlineScriptHashes(s) });      // frame-ancestors is not possible inside a page
+    if (!/<meta charset=[^>]*>/i.test(s)) throw new Error(`${page}: no <meta charset>`);
+    fs.writeFileSync(f, s.replace(/<meta charset=[^>]*>/i, (m) => `${m}\n<meta http-equiv="Content-Security-Policy" content="${toText(rules)}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`)); } }
 
 // no Jekyll
 fs.writeFileSync(path.join(out, ".nojekyll"), "");

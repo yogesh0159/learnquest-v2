@@ -120,7 +120,7 @@ try {
   for (const file of ['backend/db/schema.sqlite.sql','backend/db/schema.mysql.sql']) {
     const sql = read(file);
     const tables = [...sql.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-zA-Z0-9_]+)/gi)].map((x) => x[1]);
-    assert(new Set(tables).size === 21, `${file} defines 21 tables`);
+    assert(new Set(tables).size === 22, `${file} defines 22 tables`);
     for (const required of ['parents','children','questions','game_levels','child_level_progress','game_runs','game_run_answers','game_run_think_time','level_run_stats','child_equipped_rewards','mission_sessions','mission_attempts','jungle_runs','jungle_subject_stats']) {
       assert(tables.includes(required), `${file} includes ${required}`);
     }
@@ -130,7 +130,7 @@ try {
   const runner = read('frontend/js/jungle-runner.js');
   const assetManager = read('frontend/js/game/core/asset-manager.js');
   assert(runner.includes('loadThreeEngine') && assetManager.includes('/vendor/three/three.module.js'), 'Runner prefers locally served Three.js through the asset manager');
-  assert(assetManager.includes('three@0.185.1'), 'Runner CDN fallback matches pinned Three.js');
+  assert(!/https?:\/\//.test(read('frontend/js/game/core/asset-manager.js')), 'The 3D engine is loaded from our own server only');
   const inputController = read('frontend/js/game/core/input-controller.js');
   assert(runner.includes('InputController') && inputController.includes('moveLane(-1)') && inputController.includes('moveLane(1)') && inputController.includes('actions.jump()') && inputController.includes('actions.slide()'), 'Runner includes reusable lane, jump and slide controls');
   assert(runner.includes('runnerAnswer') && runner.includes('spawnAnswerGate'), 'Runner learning gates are integrated');
@@ -181,9 +181,10 @@ try {
   const apiClient = read('frontend/js/api.js');
   assert(apiClient.includes('res.status === 401 && auth') && apiClient.includes('clearSession()'), 'Authenticated 401 responses clear stale browser sessions');
   const serverSource = read('backend/server.js');
-  assert(serverSource.includes('https://fonts.googleapis.com') && serverSource.includes('https://fonts.gstatic.com'), 'CSP allows configured Google Fonts');
-  assert(serverSource.includes('https://cdn.jsdelivr.net') && serverSource.includes('https://unpkg.com'), 'CSP allows Three.js CDN fallbacks');
-  assert(!serverSource.includes('"unsafe-eval"') && !serverSource.includes("'unsafe-eval'"), 'CSP does not allow unsafe-eval');
+  const cspSource = read('backend/utils/csp.js');
+  assert(!/scriptSrc:[^\n]*unsafe-inline/.test(cspSource) && !/https:\/\//.test(cspSource), 'CSP: no unsafe-inline scripts and no other servers');
+  assert(fs.readdirSync(path.join(root, 'frontend')).filter((f) => f.endsWith('.html')).every((f) => !/fonts\.googleapis|cdn\.jsdelivr|unpkg\.com|<[a-z][^>]*\son[a-z]+\s*=/i.test(read(`frontend/${f}`))), 'Pages use no other servers and no inline event handlers');
+  assert(!serverSource.includes('"unsafe-eval"') && !serverSource.includes("'unsafe-eval'") && !cspSource.includes("\"'unsafe-eval'"), 'CSP does not allow unsafe-eval');
   assert(serverSource.includes('corsOptions = { origin: false }'), 'Production defaults to same-origin when ALLOWED_ORIGINS is empty');
   assert(serverSource.includes('/vendor/three-addons'), 'Official Three.js add-ons are served locally');
   const profileSetup = read('frontend/profile-setup.html');

@@ -154,3 +154,10 @@ This project uses runner mechanics inspired by the general endless-runner genre.
 - **88 questions that help in real life** in English, Hindi and Marathi, each with a tip (`question-science.js`): first aid and health, phone and money safety, home, consumer rights. Rule: no trivia.
 - **Life tips** (`fact-cards.js`): a right answer unlocks its fact in an album. **Science lab:** a run without obstacles, only these subjects.
 - **Everyday planning** instead of abstract puzzles: when to leave for the bus, next medicine time, electricity bill, fuel, mobile data, cheapest pack, recipe for more people.
+
+## Security and launch (31 December 2026)
+Overview and checklist: `SECURITY.md`. Attack tests: `backend/test/security.test.js` (SQLite, and MySQL/MariaDB with `LQ_TEST_MYSQL_URL`).
+- **Fixed:** a prepared link with `?api=` could send logins to another server; developer pages with a demo password were reachable on the public server; a PIN could be guessed from changing addresses; a login stayed valid after a password change or deletion; two requests at the same moment could pay a reward twice.
+- **New for families:** change password, new PIN, sign out everywhere, download my data, consent at sign-up, profiles from 4 to 99 years.
+- **Pages:** only the project's own scripts run (fingerprints, also on GitHub Pages); fonts come from our own server; Share and Feedback buttons; a photo for shared links.
+- **Pipeline:** exact package versions, pinned GitHub actions, `npm audit`, CodeQL, Dependabot; the server does not run as administrator.

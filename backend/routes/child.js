@@ -2,6 +2,7 @@ const express = require("express");
 const db = require("../db");
 const { requireAuth } = require("../utils/auth");
 const asyncRoute = require("../utils/async-route");
+const { cleanText } = require("../utils/validate");
 
 const router = express.Router();
 
@@ -96,9 +97,10 @@ router.put("/me", requireAuth("child"), asyncRoute(async (req, res) => {
     fields.push("language = ?");
     values.push(req.body.language);
   }
-  if (req.body?.avatar) {
+  const avatar = typeof req.body?.avatar === "string" ? cleanText(req.body.avatar, { maxLength: 32 }) : "";
+  if (avatar) {
     fields.push("avatar = ?");
-    values.push(String(req.body.avatar).slice(0, 32));
+    values.push(avatar);
   }
   if (fields.length === 0) return res.status(400).json({ error: "Nothing to update" });
 

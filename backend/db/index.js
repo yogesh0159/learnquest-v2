@@ -64,6 +64,35 @@ async function ensureMysqlGameRunColumns(executor) {
   }
 }
 
+// Columns added for login security (December 2026). Databases that already exist get them here; nothing else in them changes.
+const accountColumns = {
+  parents: { token_version: ["INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"], consent_at: ["VARCHAR(32) NULL", "TEXT"], consent_version: ["VARCHAR(16) NULL", "TEXT"] },
+  children: { token_version: ["INT NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"] },
+};
+async function ensureMysqlAccountColumns(executor) {
+  for (const [table, columns] of Object.entries(accountColumns)) {
+    const [rows] = await executor.execute("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?", [table]);
+    const existing = new Set(rows.map((row) => row.COLUMN_NAME));
+    for (const [name, [definition]] of Object.entries(columns)) if (!existing.has(name)) await executor.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${name}\` ${definition}`);
+  }
+}
+function ensureSqliteAccounts(sqlite) {
+  for (const [table, columns] of Object.entries(accountColumns)) {
+    const existing = new Set(sqlite.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name));
+    for (const [name, [, definition]] of Object.entries(columns)) if (!existing.has(name)) sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
+  }
+  // Older files allow ages 4-12 only; SQLite cannot change a CHECK, so the table is rebuilt once, with every row and column kept.
+  const old = sqlite.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'children'").get()?.sql || "";
+  if (/CHECK\s*\(\s*age BETWEEN 4 AND 12\s*\)/i.test(old)) {
+    const names = sqlite.prepare("PRAGMA table_info(children)").all().map((c) => `"${c.name}"`).join(", ");
+    const create = old.replace(/CHECK\s*\(\s*age BETWEEN 4 AND 12\s*\)/i, "CHECK(age BETWEEN 4 AND 99)").replace(/^CREATE TABLE\s+("?children"?)/i, "CREATE TABLE children_new");
+    sqlite.pragma("foreign_keys = OFF");
+    try { sqlite.exec(`BEGIN; ${create}; INSERT INTO children_new (${names}) SELECT ${names} FROM children; DROP TABLE children; ALTER TABLE children_new RENAME TO children; COMMIT;`); }
+    catch (err) { try { sqlite.exec("ROLLBACK"); } catch { /* nothing open */ } console.warn(`Profiles older than 12 are not possible in this old local database: ${err.message}`); }
+    finally { sqlite.pragma("foreign_keys = ON"); }
+  }
+}
+
 async function init() {
   if (initialized) return;
 
@@ -77,7 +106,6 @@ async function init() {
       queueLimit: 0,
       charset: "utf8mb4",
       dateStrings: true,
-      multipleStatements: true,
       enableKeepAlive: true,
     });
 
@@ -97,8 +125,12 @@ async function init() {
     if (!connected) throw lastError || new Error("Could not connect to MySQL");
 
     const schema = fs.readFileSync(path.join(__dirname, "schema.mysql.sql"), "utf8");
-    await mysqlPool.query(schema);
-    if (schoolFeatureEnabled()) await mysqlPool.query(fs.readFileSync(path.join(__dirname, "school-schema.mysql.sql"), "utf8"));
+    // Only this one connection may run several statements at once (the table definitions of this project, never anything from a user).
+    const setup = await mysql.createConnection({ ...mysqlConfig, charset: "utf8mb4", multipleStatements: true });
+    try {
+      await setup.query(schema);
+      if (schoolFeatureEnabled()) await setup.query(fs.readFileSync(path.join(__dirname, "school-schema.mysql.sql"), "utf8"));
+    } finally { await setup.end(); }
 
     // CREATE TABLE IF NOT EXISTS does not alter columns on an existing Railway
     // database. Older LearnQuest releases used VARCHAR(16) for children.pin,
@@ -107,6 +139,7 @@ async function init() {
     // legacy PIN upgrades never fail with "Data too long for column 'pin'".
     await mysqlPool.query("ALTER TABLE children MODIFY COLUMN pin VARCHAR(255) NOT NULL");
     await ensureMysqlGameRunColumns(mysqlPool);
+    await ensureMysqlAccountColumns(mysqlPool);
 
     dialect = "mysql";
     console.log("🗄️ LearnQuest database: MySQL");
@@ -141,6 +174,7 @@ async function init() {
     for (const [name, definition] of Object.entries(compatibilityColumns)) {
       if (!runColumns.has(name)) sqliteDb.exec(`ALTER TABLE game_runs ADD COLUMN ${name} ${definition}`);
     }
+    ensureSqliteAccounts(sqliteDb);
     dialect = "sqlite";
     console.log(`🗄️ LearnQuest database: SQLite (${dbPath})`);
     console.warn("⚠️ MySQL variables were not found. SQLite fallback is active. For Railway production, add MYSQL_URL or MYSQLHOST/MYSQLPORT/MYSQLUSER/MYSQLPASSWORD/MYSQLDATABASE to the app service.");

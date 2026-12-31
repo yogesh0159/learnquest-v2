@@ -65,7 +65,8 @@ router.post("/:id/unlock", requireAuth("child"), asyncRoute(async (req, res) => 
       const err = new Error("Not enough coins"); err.status = 400; throw err;
     }
 
-    await tx.run("UPDATE children SET coins = coins - ? WHERE id = ?", [Number(reward.cost_coins), req.user.id]);
+    const paid = await tx.run("UPDATE children SET coins = coins - ? WHERE id = ? AND coins >= ?", [Number(reward.cost_coins || 0), req.user.id, Number(reward.cost_coins || 0)]);
+    if (!paid.changes) { const err = new Error("Not enough coins"); err.status = 400; throw err; }
     await tx.run(
       "INSERT INTO child_rewards (id, child_id, reward_id) VALUES (?, ?, ?)",
       [`cr_${nanoid(10)}`, req.user.id, reward.id]

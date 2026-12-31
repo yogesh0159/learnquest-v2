@@ -1,10 +1,12 @@
 const express = require("express");
-const bcrypt = require("bcryptjs");
 const { nanoid } = require("nanoid");
 const db = require("../db");
-const { requireAuth } = require("../utils/auth");
+const { requireAuth, signToken, hashPin, hashPassword, verifyPassword } = require("../utils/auth");
+const guard = require("../utils/login-guard");
+const logger = require("../utils/logger");
 const asyncRoute = require("../utils/async-route");
-const { authLimiter } = require("../utils/rate-limit");
+const { authLimiter, writeLimiter } = require("../utils/rate-limit");
+const { cleanText, isValidPin, passwordProblem, clampInt } = require("../utils/validate");
 const { jungleSummary } = require("./jungle-runs");
 
 const router = express.Router();
@@ -198,15 +200,17 @@ router.get("/dashboard/:childId", requireAuth("parent"), asyncRoute(async (req, 
   });
 }));
 
-router.post("/tasks", requireAuth("parent"), asyncRoute(async (req, res) => {
+router.post("/tasks", requireAuth("parent"), writeLimiter, asyncRoute(async (req, res) => {
   const childId = String(req.body?.childId || "");
-  const title = String(req.body?.title || "").trim().slice(0, 160);
-  const description = String(req.body?.description || "").trim().slice(0, 1000);
+  const title = cleanText(req.body?.title, { maxLength: 160 });
+  const description = cleanText(req.body?.description, { maxLength: 1000 });
   const rewardType = "coins";
-  const rewardValue = Math.max(0, Math.min(10000, Number(req.body?.rewardValue || 0)));
+  const rewardValue = clampInt(req.body?.rewardValue, 0, 10000, 0);
 
   if (!(await ownsChild(req.user.id, childId))) return res.status(403).json({ error: "Not your child profile" });
   if (!title) return res.status(400).json({ error: "title is required" });
+  const open = await db.one("SELECT COUNT(*) AS n FROM parent_tasks WHERE child_id = ?", [childId]);
+  if (Number(open?.n || 0) >= 500) return res.status(409).json({ error: "This profile already has 500 tasks", code: "TOO_MANY_TASKS" });
 
   const id = `task_${nanoid(10)}`;
   await db.run(`
@@ -256,10 +260,12 @@ router.post("/tasks/:id/review", requireAuth("parent"), asyncRoute(async (req, r
 
     // The status transition and reward happen in the same transaction. Because
     // only submitted tasks can reach this branch, repeated approval cannot pay twice.
-    await tx.run(
-      "UPDATE parent_tasks SET status = ?, completed_at = CURRENT_TIMESTAMP WHERE id = ? AND parent_id = ?",
+    // "AND status = 'submitted'" also holds when two approvals arrive at the same moment.
+    const approved = await tx.run(
+      "UPDATE parent_tasks SET status = ?, completed_at = CURRENT_TIMESTAMP WHERE id = ? AND parent_id = ? AND status = 'submitted'",
       ["completed", task.id, req.user.id]
     );
+    if (!approved.changes) { const err = new Error("This task was already reviewed"); err.status = 409; throw err; }
     if (task.reward_type === "coins") {
       await tx.run(
         "UPDATE children SET coins = coins + ? WHERE id = ?",
@@ -290,6 +296,52 @@ router.get("/tasks/:childId", requireAuth("parent"), asyncRoute(async (req, res)
 }));
 
 // ---------------------------------------------------------------------------
+// Account security.  Dangerous steps ask for the password again, so that a phone left open is not enough; wrong tries lock like at the login.
+// ---------------------------------------------------------------------------
+async function confirmOwner(req, res, given) {
+  const key = guard.keyFor("re", req.user.id); const wait = await guard.lockedFor([key]);
+  if (wait) { guard.lockedAnswer(res, wait); return null; }
+  const parent = await db.one("SELECT * FROM parents WHERE id = ?", [req.user.id]);
+  if (!parent) { res.status(404).json({ error: "This account does not exist (it may already be deleted).", code: "ACCOUNT_GONE" }); return null; }
+  const password = typeof given === "string" ? given.slice(0, 200) : "";
+  if (!password || !(await verifyPassword(password, parent.password_hash))) {
+    await guard.failed("parentAddress", key); res.status(403).json({ error: "That password is not correct.", code: "WRONG_PASSWORD" }); return null;
+  }
+  await guard.clear(key); return parent;
+}
+
+// New password: every other device is signed out; this one gets a fresh login.
+router.post("/password", authLimiter, requireAuth("parent"), asyncRoute(async (req, res) => {
+  const parent = await confirmOwner(req, res, req.body?.currentPassword); if (!parent) return;
+  const problem = passwordProblem(req.body?.newPassword, parent) || (req.body.newPassword === req.body.currentPassword ? "Please choose a new password" : null);
+  if (problem) return res.status(400).json({ error: problem, code: "WEAK_PASSWORD" });
+  await db.run("UPDATE parents SET password_hash = ?, token_version = token_version + 1 WHERE id = ?", [await hashPassword(req.body.newPassword), parent.id]);
+  logger.info({ event: "parent_password_changed" }, "security");
+  const tv = Number((await db.one("SELECT token_version FROM parents WHERE id = ?", [parent.id])).token_version);
+  res.json({ ok: true, token: signToken({ id: parent.id, role: "parent", tv }) });
+}));
+
+// New PIN for one profile (forgotten, or somebody else knows it): unlocks the profile and ends its older logins.
+router.post("/child/:childId/pin", requireAuth("parent"), writeLimiter, asyncRoute(async (req, res) => {
+  if (!(await ownsChild(req.user.id, req.params.childId))) return res.status(403).json({ error: "Not your child profile" });
+  if (!isValidPin(req.body?.pin)) return res.status(400).json({ error: "A 4-digit PIN is required" });
+  await db.run("UPDATE children SET pin = ?, token_version = token_version + 1 WHERE id = ? AND parent_id = ?", [await hashPin(String(req.body.pin).trim()), req.params.childId, req.user.id]);
+  await guard.clear(guard.keyFor("pin", req.params.childId));
+  res.json({ ok: true });
+}));
+
+// Everything that is stored about the family, as one file (a person's right to see their data). Never the password or PIN hashes.
+router.get("/export", requireAuth("parent"), writeLimiter, asyncRoute(async (req, res) => {
+  const parent = await db.one("SELECT id, name, email, created_at, consent_at, consent_version FROM parents WHERE id = ?", [req.user.id]);
+  const children = await db.all("SELECT id, name, age, class, language, avatar, xp, coins, overall_level, streak_count, last_active_date, created_at FROM children WHERE parent_id = ?", [req.user.id]);
+  for (const child of children) for (const table of ["daily_activity", "jungle_runs", "jungle_subject_stats", "question_log", "level_run_stats", "child_level_progress", "child_rewards", "parent_tasks", "mission_attempts"]) {
+    child[table] = (await db.all(`SELECT * FROM ${table} WHERE child_id = ?`, [child.id])).map(({ child_id, parent_id, ...row }) => row);
+  }
+  res.setHeader("Content-Disposition", 'attachment; filename="learnquest-my-data.json"');
+  res.json({ exportedAt: new Date().toISOString(), parent, children });
+}));
+
+// ---------------------------------------------------------------------------
 // Data deletion (Google Play "account deletion" rule + a parent's right to remove a child's data).
 // Every table that holds personal or progress data points at children / parents with ON DELETE CASCADE,
 // and the children are removed explicitly first, so nothing is left behind even if a database ignores a cascade.
@@ -301,6 +353,7 @@ router.delete("/child/:childId", requireAuth("parent"), asyncRoute(async (req, r
   await db.transaction(async (tx) => {
     await tx.run("DELETE FROM children WHERE id = ? AND parent_id = ?", [req.params.childId, req.user.id]);
   });
+  await guard.clear(guard.keyFor("pin", req.params.childId));
   res.json({ ok: true, deleted: "child" });
 }));
 
@@ -308,16 +361,13 @@ router.delete("/child/:childId", requireAuth("parent"), asyncRoute(async (req, r
 // so that a phone left open cannot erase a family's data. A wrong password answers 403 (not 401: the web / app code
 // signs people out on 401).
 router.delete("/account", authLimiter, requireAuth("parent"), asyncRoute(async (req, res) => {
-  const password = String(req.body?.password || "");
-  const parent = await db.one("SELECT id, password_hash FROM parents WHERE id = ?", [req.user.id]);
-  if (!parent) return res.status(404).json({ error: "This account does not exist (it may already be deleted).", code: "ACCOUNT_GONE" });
-  if (!password || !(await bcrypt.compare(password, parent.password_hash))) {
-    return res.status(403).json({ error: "That password is not correct.", code: "WRONG_PASSWORD" });
-  }
+  const checked = await confirmOwner(req, res, req.body?.password); if (!checked) return;
+  const parent = checked;
   await db.transaction(async (tx) => {
     await tx.run("DELETE FROM children WHERE parent_id = ?", [parent.id]);
     await tx.run("DELETE FROM parents WHERE id = ?", [parent.id]);
   });
+  await guard.clear(guard.keyFor("pe", parent.email), guard.keyFor("re", parent.id));
   res.json({ ok: true, deleted: "account" });
 }));
 

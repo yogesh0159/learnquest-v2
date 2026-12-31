@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="LearnQuest" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" /><link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" />
 <title>Dashboard — LearnQuest</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/components.css">
 <style>
@@ -124,7 +124,8 @@
       state = await api.childMe();
       render();
     } catch (err) {
-      document.getElementById("worldGrid").innerHTML = `<div class="card"><h3>Could not load game worlds</h3><p class="error-text">${err.message}</p><button class="btn btn-primary" onclick="location.reload()">Retry</button></div>`;
+      document.getElementById("worldGrid").innerHTML = `<div class="card"><h3>Could not load game worlds</h3><p class="error-text">${esc(err.message)}</p><button class="btn btn-primary" id="retryBtn">Retry</button></div>`;
+      document.getElementById("retryBtn").onclick = () => location.reload();
     }
   }
 

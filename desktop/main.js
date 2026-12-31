@@ -19,6 +19,8 @@ if (process.env.LQ_DESKTOP_SOFTWARE_GL) { app.commandLine.appendSwitch("use-gl",
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
+// Only ordinary web and mail links may leave the app (never file:, or a link that starts another program).
+const openOutside = (u) => { if (/^(https:\/\/|mailto:)/i.test(u)) shell.openExternal(u); };
 let win, port;
 async function createWindow() {
   const server = createServer(path.join(__dirname, "app")); port = await listen(server, PREFERRED_PORT);
@@ -30,8 +32,8 @@ async function createWindow() {
   win.on("close", () => { try { fs.writeFileSync(boundsFile(), JSON.stringify({ ...win.getNormalBounds(), fullscreen: win.isFullScreen() })); } catch { /* read-only profile */ } });
   // Only the game itself may load in this window; web links open in the normal browser.
   const local = (u) => u.startsWith(`http://127.0.0.1:${port}/`);
-  win.webContents.on("will-navigate", (e, u) => { if (!local(u)) { e.preventDefault(); shell.openExternal(u); } });
-  win.webContents.setWindowOpenHandler(({ url }) => { if (!local(url)) shell.openExternal(url); return { action: local(url) ? "allow" : "deny" }; });
+  win.webContents.on("will-navigate", (e, u) => { if (!local(u)) { e.preventDefault(); openOutside(u); } });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (!local(url)) openOutside(url); return { action: local(url) ? "allow" : "deny" }; });
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => cb(["fullscreen", "screen-wake-lock", "media"].includes(permission) || permission === "clipboard-sanitized-write"));
   await win.loadURL(`http://127.0.0.1:${port}/${process.env.LQ_DESKTOP_START || "jungle-local-preview.html"}${process.env.LQ_DESKTOP_QUERY || "?source=desktop"}`);
   if (process.env.LQ_DESKTOP_SELFTEST) runSelfTest();

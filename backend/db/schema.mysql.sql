@@ -3,6 +3,9 @@ CREATE TABLE IF NOT EXISTS parents (
   name VARCHAR(120) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
+  token_version INT NOT NULL DEFAULT 0,
+  consent_at VARCHAR(32) NULL,
+  consent_version VARCHAR(16) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -16,6 +19,7 @@ CREATE TABLE IF NOT EXISTS children (
   language VARCHAR(8) NOT NULL DEFAULT 'en',
   avatar VARCHAR(32) NOT NULL DEFAULT '🦊',
   pin VARCHAR(255) NOT NULL,
+  token_version INT NOT NULL DEFAULT 0,
   xp INT NOT NULL DEFAULT 0,
   coins INT NOT NULL DEFAULT 0,
   overall_level INT NOT NULL DEFAULT 1,
@@ -306,4 +310,12 @@ CREATE TABLE IF NOT EXISTS jungle_subject_stats (
   attempted INT NOT NULL DEFAULT 0,
   CONSTRAINT fk_jungle_subject_child FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE,
   UNIQUE KEY uq_jungle_subject (child_id, subject)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- wrong login tries (backend/utils/login-guard.js); the id is a one-way hash, never an email or an IP address
+CREATE TABLE IF NOT EXISTS login_guard (
+  id VARCHAR(64) PRIMARY KEY,
+  failures INT NOT NULL DEFAULT 0,
+  last_failed_ms BIGINT NOT NULL DEFAULT 0,
+  locked_until_ms BIGINT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

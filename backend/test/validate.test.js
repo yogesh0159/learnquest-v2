@@ -16,7 +16,7 @@ test("isValidPin requires exactly 4 digits", () => {
 });
 
 test("isValidPassword enforces minimum length", () => {
-  assert.equal(isValidPassword("secret1"), true);
+  assert.equal(isValidPassword("mango-tree-1"), true);
   assert.equal(isValidPassword("abc"), false);
 });
 
