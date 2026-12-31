@@ -1,34 +1,26 @@
 const rateLimit = require("express-rate-limit");
+const { readToken } = require("./auth");
 
-// General ceiling for all API traffic — generous, just stops runaway/abusive
-// clients (a real game session legitimately fires many requests/minute).
-const apiLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  limit: 240,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: "Too many requests. Please slow down and try again shortly." },
-});
+/** One household has a whole block of IPv6 addresses: count the /64 block, not the single address. */
+function clientAddress(req) {
+  const ip = String(req.ip || "unknown").replace(/^::ffff:/, "");
+  if (!ip.includes(":")) return ip;
+  const [head, tail = ""] = ip.split("::"); const h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
+  const full = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return full.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+// Mobile networks put thousands of people behind one address. A signed-in player is therefore counted alone (only when the login is genuine).
+function clientKey(req) {
+  const claims = readToken(req.headers.authorization);
+  return claims?.id ? `user:${claims.id}` : `ip:${clientAddress(req)}`;
+}
+const limiter = (options) => rateLimit({ standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey, message: { error: "Too many requests. Please slow down and try again shortly.", code: "SLOW_DOWN" }, ...options });
+const byAddress = (req) => clientAddress(req);
 
-// Tight limiter for auth endpoints. Child PIN is only 4 digits (10,000
-// combinations), so this is the main defense against a brute-force guess.
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: "Too many attempts. Please wait a few minutes and try again." },
-});
+const apiLimiter = limiter({ windowMs: 60 * 1000, limit: 300 });                                                    // everything
+const authLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 30, keyGenerator: byAddress, skipSuccessfulRequests: true, message: { error: "Too many attempts. Please wait a few minutes and try again.", code: "SLOW_DOWN" } });      // wrong tries only
+const signupLimiter = limiter({ windowMs: 60 * 60 * 1000, limit: 40, keyGenerator: byAddress, message: { error: "Too many new accounts from this network. Please try again in an hour.", code: "SLOW_DOWN" } });
+const pinLoginLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 40, keyGenerator: byAddress, skipSuccessfulRequests: true, message: { error: "Too many PIN attempts. Please wait a few minutes and try again.", code: "SLOW_DOWN" } });
+const writeLimiter = limiter({ windowMs: 60 * 60 * 1000, limit: 240 });                                               // saving runs, tasks and profiles
 
-// Extra-tight limiter specifically for child PIN login, keyed by childId so
-// one child's lockout doesn't affect siblings sharing a device/IP.
-const pinLoginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  keyGenerator: (req) => `${req.ip}:${String(req.body?.childId || "")}`,
-  message: { error: "Too many PIN attempts. Please wait a few minutes and try again." },
-});
-
-module.exports = { apiLimiter, authLimiter, pinLoginLimiter };
+module.exports = { apiLimiter, authLimiter, signupLimiter, pinLoginLimiter, writeLimiter, clientAddress, clientKey };

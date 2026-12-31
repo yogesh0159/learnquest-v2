@@ -6,25 +6,32 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.x"
           cache: "npm"
           cache-dependency-path: package-lock.json
 
       - name: Install root dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Install backend dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
         working-directory: backend
+
+      - name: Known security holes in the packages (npm audit)
+        run: npm audit --omit=dev --audit-level=high && npm --prefix backend audit --omit=dev --audit-level=high
 
       - name: Syntax + project validation (npm run check)
         run: npm run check
@@ -38,3 +45,6 @@ jobs:
 
       - name: Offline file list is up to date (npm run pwa:check)
         run: npm run pwa:check
+
+      - name: Website build with its script rules (npm run pages:build, pages:test)
+        run: npm run pages:build && npm run pages:test

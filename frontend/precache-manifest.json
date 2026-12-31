@@ -1,7 +1,7 @@
 {
- "version": "54a7c9c92516",
+ "version": "02eaddd183e6",
  "assetsVersion": "e39952a84472",
- "shellBytes": 3557074,
+ "shellBytes": 3579945,
  "packBytes": 26807796,
  "shell": [
   {
@@ -41,13 +41,13 @@
   },
   {
    "url": "/character-lab.html",
-   "hash": "8c59e46b3682",
-   "bytes": 4208
+   "hash": "3330f142145f",
+   "bytes": 4113
   },
   {
    "url": "/child-login.html",
-   "hash": "f7bc59672a1f",
-   "bytes": 5746
+   "hash": "f936c7d23cff",
+   "bytes": 5670
   },
   {
    "url": "/css/character-lab.css",
@@ -65,9 +65,14 @@
    "bytes": 3915
   },
   {
+   "url": "/css/fonts.css",
+   "hash": "775a787a7b1f",
+   "bytes": 3639
+  },
+  {
    "url": "/css/home.css",
-   "hash": "a67b43c6cfef",
-   "bytes": 12648
+   "hash": "ec37e7093987",
+   "bytes": 12718
   },
   {
    "url": "/css/jungle-local-preview.css",
@@ -96,8 +101,8 @@
   },
   {
    "url": "/dashboard.html",
-   "hash": "84d36ee514cf",
-   "bytes": 6332
+   "hash": "484c3475f813",
+   "bytes": 6305
   },
   {
    "url": "/delete-account.html",
@@ -111,13 +116,13 @@
   },
   {
    "url": "/index.html",
-   "hash": "7ca12301ba4a",
-   "bytes": 10635
+   "hash": "692c0998dd3e",
+   "bytes": 11428
   },
   {
    "url": "/js/api.js",
-   "hash": "d5def550f1af",
-   "bytes": 6511
+   "hash": "afb91dc71de5",
+   "bytes": 7066
   },
   {
    "url": "/js/asset-gallery.js",
@@ -146,8 +151,8 @@
   },
   {
    "url": "/js/game/core/asset-manager.js",
-   "hash": "b4a0625feddf",
-   "bytes": 722
+   "hash": "85a0c683d8c2",
+   "bytes": 653
   },
   {
    "url": "/js/game/core/collision-system.js",
@@ -316,8 +321,8 @@
   },
   {
    "url": "/js/game/jungle-run/i18n.js",
-   "hash": "bb6883851791",
-   "bytes": 65976
+   "hash": "7f63bcf3ed1b",
+   "bytes": 67664
   },
   {
    "url": "/js/game/jungle-run/native-core.js",
@@ -501,8 +506,8 @@
   },
   {
    "url": "/js/home-3d.js",
-   "hash": "21d343dfabee",
-   "bytes": 27202
+   "hash": "b148c86cf508",
+   "bytes": 27898
   },
   {
    "url": "/js/i18n.js",
@@ -511,8 +516,8 @@
   },
   {
    "url": "/js/jungle-local-preview.js",
-   "hash": "493e42bfd2e8",
-   "bytes": 26401
+   "hash": "2547f7b0d245",
+   "bytes": 27314
   },
   {
    "url": "/js/jungle-runner.js",
@@ -531,8 +536,8 @@
   },
   {
    "url": "/js/lq-platform.js",
-   "hash": "9c8bf3ef4adb",
-   "bytes": 3808
+   "hash": "1c27afeba840",
+   "bytes": 4505
   },
   {
    "url": "/js/pwa.js",
@@ -561,28 +566,28 @@
   },
   {
    "url": "/jungle-game.html",
-   "hash": "786dc7d95c8f",
-   "bytes": 6427
+   "hash": "3a73396acc93",
+   "bytes": 6332
   },
   {
    "url": "/jungle-local-preview.html",
-   "hash": "de2b77c6ee29",
-   "bytes": 9186
+   "hash": "08079f95490d",
+   "bytes": 10112
   },
   {
    "url": "/locales/en.json",
-   "hash": "8963ac75cf62",
-   "bytes": 5633
+   "hash": "f6a239803b10",
+   "bytes": 7027
   },
   {
    "url": "/locales/hi.json",
-   "hash": "f9287a16ee93",
-   "bytes": 9575
+   "hash": "a6f68b20fc1b",
+   "bytes": 12511
   },
   {
    "url": "/locales/mr.json",
-   "hash": "b88fc96b42bc",
-   "bytes": 9389
+   "hash": "807843ebd358",
+   "bytes": 12277
   },
   {
    "url": "/manifest.webmanifest",
@@ -591,38 +596,38 @@
   },
   {
    "url": "/maths-kingdom-game.html",
-   "hash": "fa1aa286fba3",
-   "bytes": 7023
+   "hash": "4ba0c1656d99",
+   "bytes": 6928
   },
   {
    "url": "/offline.html",
-   "hash": "010ea3bf48cd",
-   "bytes": 1155
+   "hash": "2fc33a43fbd9",
+   "bytes": 1125
   },
   {
    "url": "/parent-dashboard.html",
-   "hash": "da2886c0ec87",
-   "bytes": 22526
+   "hash": "bf71dc2a0ddc",
+   "bytes": 26093
   },
   {
    "url": "/parent.html",
-   "hash": "aa6bada363d2",
-   "bytes": 6934
+   "hash": "293b3f7a7875",
+   "bytes": 8054
   },
   {
    "url": "/privacy.html",
-   "hash": "769b524133e1",
-   "bytes": 6451
+   "hash": "01e07791e06c",
+   "bytes": 7455
   },
   {
    "url": "/profile-setup.html",
-   "hash": "6f8acde35136",
-   "bytes": 9215
+   "hash": "e42db9d55a73",
+   "bytes": 9364
   },
   {
    "url": "/realworld-missions.html",
-   "hash": "c7473f5d6b39",
-   "bytes": 2383
+   "hash": "fda0cd34748f",
+   "bytes": 2288
   },
   {
    "url": "/reference-studio.html",
@@ -631,8 +636,8 @@
   },
   {
    "url": "/rewards.html",
-   "hash": "49da669501b1",
-   "bytes": 4828
+   "hash": "986c6b633068",
+   "bytes": 4738
   },
   {
    "url": "/selftest.html",
@@ -641,8 +646,8 @@
   },
   {
    "url": "/tasks.html",
-   "hash": "2208b30eddb4",
-   "bytes": 4449
+   "hash": "778598a7b751",
+   "bytes": 4354
   },
   {
    "url": "/wasm/lq_core.wasm",
@@ -651,13 +656,13 @@
   },
   {
    "url": "/world-jungle.html",
-   "hash": "291827a829f3",
-   "bytes": 7328
+   "hash": "773b76821895",
+   "bytes": 7233
   },
   {
    "url": "/world-maths_kingdom.html",
-   "hash": "07af8de87c5f",
-   "bytes": 8318
+   "hash": "b05fd7ae2fc1",
+   "bytes": 8223
   },
   {
    "url": "/vendor/three-addons/environments/RoomEnvironment.js",
@@ -696,8 +701,8 @@
   },
   {
    "url": "/",
-   "hash": "7ca12301ba4a",
-   "bytes": 10635
+   "hash": "692c0998dd3e",
+   "bytes": 11428
   }
  ],
  "offlinePack": [

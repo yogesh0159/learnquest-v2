@@ -96,10 +96,17 @@ async function main() {
   $("cardsBtn").addEventListener("click", () => { game.audio.play("click"); cards.open(); });
   const paintChallenge = () => { const c = game.challenge, el = $("challengeLine"); el.hidden = !c || c.played; if (c && !c.played) el.textContent = t("ch.open", { n: c.score, r: c.correct }); };
   const shareLink = () => { const base = window.LQ_CONFIG?.apiBase || location.origin; const path = window.LQ_CONFIG?.apiBase ? "/jungle-local-preview.html" : location.pathname; return `${base}${path}?challenge=${challengeCode(lastRun)}`; };
-  $("shareBtn").addEventListener("click", async () => {
-    if (!lastRun) return; const text = t("ch.text", { n: Math.floor(lastRun.score) }), url = shareLink();
+  const send = async (button, text, url) => {
     try { if (navigator.share) { await navigator.share({ title: "LearnQuest", text, url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(`${text} ${url}`); game.hud.toast(t("ch.copied"), "good", 2600); $("shareBtn").textContent = `\u2705 ${t("ch.copied")}`; } catch { window.prompt(t("ch.share"), url); }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); game.hud.toast(t("ch.copied"), "good", 2600); button.textContent = `\u2705 ${t("ch.copied")}`; } catch { window.prompt(t("ch.share"), url); }
+  };
+  $("shareBtn").addEventListener("click", () => { if (lastRun) send($("shareBtn"), t("ch.text", { n: Math.floor(lastRun.score) }), shareLink()); });
+  /* ---- share the game, feedback: on the website only (the children's app has no way out to other apps) ---- */
+  $("tellRow").hidden = window.LQ_PLATFORM?.kind === "capacitor";
+  $("inviteBtn").addEventListener("click", () => { game.audio.play("click"); send($("inviteBtn"), t("share.text"), location.origin + location.pathname); });
+  $("feedbackBtn").addEventListener("click", () => {                                    // opens the mail app; nothing is sent by itself, and the mail shows everything that is in it
+    game.audio.play("click"); const p = window.LQ_PLATFORM || {}; const info = `${p.os || "?"}, ${screen.width}x${screen.height}, ${i18n.lang}, ${game.profile.settings.age}, ${game.qualityId}`;
+    location.href = `mailto:chavansir12@gmail.com?subject=${encodeURIComponent("LearnQuest feedback")}&body=${encodeURIComponent(`${t("fb.body")}\n\n\n---\n${info}`)}`;
   });
   game.events.addEventListener("gameover", (e) => {
     lastRun = { ...e.detail }; $("shareBtn").parentElement.hidden = lastRun.mode !== "run"; $("shareBtn").textContent = t("ch.share"); coachOver();

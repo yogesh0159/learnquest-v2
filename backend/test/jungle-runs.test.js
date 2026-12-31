@@ -37,7 +37,7 @@ test("every subject a player can choose in the game is stored under the same id 
 test("a child's runs reach the parent dashboard: once each, for the right child, without giving shop coins", async () => {
   const { proc, base } = await startServer();
   try {
-    const P = (await call(base, "POST", "/api/auth/parent/signup", { name: "P", email: `p${Date.now()}@example.com`, password: "secret1" })).json.token;
+    const P = (await call(base, "POST", "/api/auth/parent/signup", { name: "P", email: `p${Date.now()}@example.com`, password: "mango-tree-1", consent: true })).json.token;
     const kid = async (name) => { const c = (await call(base, "POST", "/api/auth/child/create", { name, age: 7, pin: "1234", language: "mr" }, P)).json.child; return { ...c, token: (await call(base, "POST", "/api/auth/child/login", { childId: c.id, pin: "1234" })).json.token }; };
     const a = await kid("A"), b = await kid("B"); const post = (body, t) => call(base, "POST", "/api/game/jungle-run", body, t); const dash = async (c) => (await call(base, "GET", `/api/parent/dashboard/${c.id}`, null, P)).json;
     const run = { runId: "run-0001", durationSeconds: 130, distance: 1100, score: 1500, coins: 40, bestStreak: 3, grade: 1, playedAt: Date.now(), tally: { math: { right: 4, wrong: 1 }, shapes: { right: 1, wrong: 3 } } };
@@ -53,6 +53,6 @@ test("a child's runs reach the parent dashboard: once each, for the right child,
     assert.equal(d.learningPlan.weekly.activeDays, 2, "the run of 20 days ago is not part of this week"); assert.equal(d.learningPlan.weekly.questionsAttempted, 10); assert.equal(d.learningPlan.weekly.gameMinutes, 6);
     assert.ok(d.learningPlan.focusTopics.some((f) => f.topic === "Shapes")); assert.equal(d.child.coins, 0); assert.equal(d.child.xp, 0); assert.equal(d.child.streak_count, 1);
     assert.equal((await dash(b)).jungleRun.runs, 0); assert.equal((await post(run, b.token)).status, 201, "the same run id of another child is another run");
-    assert.equal((await call(base, "DELETE", `/api/parent/child/${b.id}`, null, P)).status, 200); assert.equal((await post({ ...run, runId: "run-0009" }, b.token)).status, 410);
+    assert.equal((await call(base, "DELETE", `/api/parent/child/${b.id}`, null, P)).status, 200); assert.equal((await post({ ...run, runId: "run-0009" }, b.token)).status, 401);
   } finally { proc.kill(); }
 });

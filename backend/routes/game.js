@@ -443,6 +443,9 @@ router.post("/runner/complete", requireAuth("child"), asyncRoute(async (req, res
     if (run.status !== "active") {
       const err = new Error("This run is already finished"); err.status = 409; throw err;
     }
+    // Two "finished" messages at the same moment: only the first one may pay out.
+    const claimed = await tx.run("UPDATE game_runs SET status = 'finishing' WHERE id = ? AND status = 'active'", [run.id]);
+    if (!claimed.changes) { const err = new Error("This run is already finished"); err.status = 409; throw err; }
 
     const level = await tx.one("SELECT * FROM game_levels WHERE id = ?", [run.level_id]);
     const child = await tx.one("SELECT * FROM children WHERE id = ?", [req.user.id]);
@@ -578,7 +581,7 @@ router.post("/runner/complete", requireAuth("child"), asyncRoute(async (req, res
 // Legacy 2D gate endpoint kept for backwards compatibility with older clients.
 router.post("/gate/attempt", requireAuth("child"), asyncRoute(async (req, res) => {
   const levelId = String(req.body?.levelId || "").trim();
-  const answers = Array.isArray(req.body?.answers) ? req.body.answers : [];
+  const answers = Array.isArray(req.body?.answers) ? req.body.answers.slice(0, 20) : [];
   const runCoins = Math.min(10, Math.max(0, Number(req.body?.runCoins || 0)));
 
   if (!levelId || answers.length === 0) {
@@ -620,9 +623,11 @@ router.post("/gate/attempt", requireAuth("child"), asyncRoute(async (req, res) =
 
     if (!results.length) { const err = new Error("No valid answers were submitted"); err.status = 400; throw err; }
     const isBoss = Number(level.is_boss || 0) === 1;
+    // Sending one easy answer must not count as a passed gate: the number needed depends on the questions that exist, not on those sent.
+    const available = await tx.one("SELECT COUNT(*) AS n FROM questions WHERE subject_id = ? AND age_group = ?", [level.gate_subject_id, child.age_group]);
     const requiredCorrect = Math.min(
       isBoss ? Number(level.boss_hp || 5) : Math.max(1, Math.ceil(Number(level.questions_required || 3) * 2 / 3)),
-      results.length
+      Math.max(1, Number(available?.n || 1))
     );
     const passed = correctCount >= requiredCorrect;
     let newlyUnlockedLevelId = null;

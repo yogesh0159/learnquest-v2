@@ -9,6 +9,8 @@ const db = require("./db");
 const seedDatabase = require("./db/seed");
 const logger = require("./utils/logger");
 const { apiLimiter } = require("./utils/rate-limit");
+const csp = require("./utils/csp");
+const guard = require("./utils/login-guard");
 const authRoutes = require("./routes/auth");
 const childRoutes = require("./routes/child");
 const questionRoutes = require("./routes/questions");
@@ -31,31 +33,21 @@ const threeDir = [path.join(__dirname, "node_modules", "three"), path.join(__dir
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 
-// Security headers. Several legacy pages still contain inline script/style
-// blocks, so unsafe-inline remains temporarily. unsafe-eval is not required by
-// LearnQuest/Three.js and is deliberately excluded.
+// Security headers (utils/csp.js): scripts run only from this server; the small scripts inside the pages are allowed one by one.
+const contentPolicy = csp.policy({ hashes: csp.hashesOfFolder(frontendDir) });
 app.use(
   helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        baseUri: ["'self'"],
-        formAction: ["'self'"],
-        frameAncestors: ["'none'"],
-        // 'wasm-unsafe-eval' only allows compiling WebAssembly (not eval()). blob:/data: in connect-src let three.js read GLB-embedded textures; without them the 3D models render plain white.
-        scriptSrc: ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", "https://cdn.jsdelivr.net", "https://unpkg.com"],
-        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-        imgSrc: ["'self'", "data:", "blob:"],
-        // blob: lets three.js read GLB-embedded textures; enabled for the local explorer only so production headers stay unchanged.
-        connectSrc: ["'self'", "blob:", "data:", "https://cdn.jsdelivr.net", "https://unpkg.com"],
-        fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
-        workerSrc: ["'self'", "blob:"],
-        objectSrc: ["'none'"],
-      },
-    },
+    contentSecurityPolicy: { useDefaults: false, directives: { ...contentPolicy } },
     crossOriginEmbedderPolicy: false,
+    strictTransportSecurity: isProd ? { maxAge: 365 * 24 * 3600, includeSubDomains: true } : false,
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
   })
 );
+// The developer pages (test tools, demo family) are for a computer at home, never for the public server.
+const DEV_ONLY = /^\/(?:explorer|selftest|asset-gallery|reference-studio)(?:\.html)?\/?$|^\/js\/(?:explorer|selftest|asset-gallery|reference-studio)\.js$|^\/docs(?:\/|$)/i;
+if (isProd) app.use((req, res, next) => { let p = req.path; try { p = decodeURIComponent(p); } catch { return res.status(400).end(); } return DEV_ONLY.test(p.replace(/\/{2,}/g, "/")) ? res.status(404).type("text").send("Not found") : next(); });
+// Where somebody who finds a security problem can report it (RFC 9116).
+app.get("/.well-known/security.txt", (req, res) => res.type("text/plain").send(`Contact: mailto:chavansir12@gmail.com\nExpires: ${new Date(Date.now() + 180 * 86400000).toISOString()}\nPreferred-Languages: en, hi, mr\nPolicy: https://github.com/yogesh0159/learnquest-v2/blob/main/SECURITY.md\n`));
 // Only the public character inspector may be embedded by our own reference studio.
 // All authenticated/game pages retain the default frame-ancestors 'none' policy.
 app.use((req, res, next) => {
@@ -67,7 +59,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use((req, res, next) => {
-  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), browsing-topics=()");
   if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
   next();
 });
@@ -106,7 +98,7 @@ if (!isProd) {
 app.use(cors(corsOptions));
 
 app.use(compression());
-app.use(express.json({ limit: "256kb" }));
+app.use(express.json({ limit: "64kb" }));
 app.use("/api", apiLimiter);
 
 // Keep the game engine self-hosted so core gameplay does not depend on a CDN.
@@ -146,7 +138,7 @@ app.use(
 app.use((req, res, next) => {
   const start = Date.now();
   res.on("finish", () => {
-    logger.info({ method: req.method, url: req.originalUrl, status: res.statusCode, ms: Date.now() - start }, "request");
+    logger.info({ method: req.method, url: req.path, status: res.statusCode, ms: Date.now() - start }, "request");
   });
   next();
 });
@@ -182,14 +174,24 @@ app.get("/", (req, res) => res.sendFile(path.join(frontendDir, "index.html")));
 app.use("/api", (req, res) => res.status(404).json({ error: "API route not found" }));
 
 app.use((err, req, res, next) => {
-  logger.error({ err: err.message, stack: err.stack, path: req.originalUrl }, "Request error");
+  if (err.status && err.status < 500) logger.warn({ err: err.message, path: req.path }, "Request refused");
+  else logger.error({ err: err.message, stack: err.stack, path: req.path }, "Request error");
   if (res.headersSent) return next(err);
+  if (err.type && err.status) return res.status(err.status).json({ error: err.status === 413 ? "The request is too large" : "The request could not be read" });      // damaged or oversized JSON
   res.status(err.status || 500).json({ error: err.status ? err.message : "Internal server error" });
 });
 
 let server;
 
+/** Railway starts the container as the administrator ("root"). The server does not need that: it continues as the ordinary user "node". */
+function dropRoot() {
+  if (!isProd || typeof process.getuid !== "function" || process.getuid() !== 0 || process.env.SQLITE_PATH || process.env.KEEP_ROOT === "1") return;      // a SQLite file on a mounted disk belongs to root
+  try { process.initgroups("node", "node"); process.setgid("node"); process.setuid("node"); logger.info("Running as the user \"node\" (not as administrator)"); }
+  catch (err) { logger.warn({ err: err.message }, "Could not leave administrator rights"); }
+}
+
 async function start() {
+  dropRoot();
   await db.init();
   await seedDatabase();
 
@@ -197,6 +199,10 @@ async function start() {
     logger.info(`🌳 LearnQuest running on port ${PORT}`);
     logger.info(`🎮 Frontend: /  |  API health: /api/health`);
   });
+  // Slow or endless requests must not keep connections busy.
+  server.headersTimeout = 20 * 1000; server.requestTimeout = 60 * 1000; server.maxRequestsPerSocket = 1000;
+  const tidy = () => guard.tidy().catch((err) => logger.warn({ err: err.message }, "login guard clean-up failed"));
+  tidy(); setInterval(tidy, 6 * 3600 * 1000).unref();
 }
 
 async function shutdown(signal) {
@@ -208,6 +214,7 @@ async function shutdown(signal) {
   process.exit(0);
 }
 
+process.on("unhandledRejection", (err) => logger.error({ err: String(err?.message || err), stack: err?.stack }, "Unhandled rejection"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 

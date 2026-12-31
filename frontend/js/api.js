@@ -38,6 +38,11 @@ const api = {
   // data deletion (parent only; the wrong-password answer is 403, so it does not sign the parent out)
   deleteChild: (childId) => apiRequest(`/parent/child/${encodeURIComponent(childId)}`, { method: "DELETE" }),
   deleteAccount: (password) => apiRequest("/parent/account", { method: "DELETE", body: { password } }),
+  // account security (parent)
+  changePassword: (currentPassword, newPassword) => apiRequest("/parent/password", { method: "POST", body: { currentPassword, newPassword } }),
+  logoutAll: () => apiRequest("/auth/parent/logout-all", { method: "POST" }),
+  newChildPin: (childId, pin) => apiRequest(`/parent/child/${encodeURIComponent(childId)}/pin`, { method: "POST", body: { pin } }),
+  exportData: () => apiRequest("/parent/export"),
   childLogin: (payload) => apiRequest("/auth/child/login", { method: "POST", body: payload, auth: false }),
 
   childMe: () => apiRequest("/child/me"),
@@ -63,16 +68,16 @@ const api = {
   missionProgress: () => apiRequest("/missions/progress/me"),
 
   rewards: () => apiRequest("/rewards"),
-  rewardUnlock: (id) => apiRequest(`/rewards/${id}/unlock`, { method: "POST" }),
-  rewardEquip: (id) => apiRequest(`/rewards/${id}/equip`, { method: "POST" }),
+  rewardUnlock: (id) => apiRequest(`/rewards/${encodeURIComponent(id)}/unlock`, { method: "POST" }),
+  rewardEquip: (id) => apiRequest(`/rewards/${encodeURIComponent(id)}/equip`, { method: "POST" }),
 
-  parentDashboard: (childId) => apiRequest(`/parent/dashboard/${childId}`),
+  parentDashboard: (childId) => apiRequest(`/parent/dashboard/${encodeURIComponent(childId)}`),
   parentAssignTask: (payload) => apiRequest("/parent/tasks", { method: "POST", body: payload }),
-  parentTaskList: (childId) => apiRequest(`/parent/tasks/${childId}`),
-  parentReviewTask: (id, decision) => apiRequest(`/parent/tasks/${id}/review`, { method: "POST", body: { decision } }),
+  parentTaskList: (childId) => apiRequest(`/parent/tasks/${encodeURIComponent(childId)}`),
+  parentReviewTask: (id, decision) => apiRequest(`/parent/tasks/${encodeURIComponent(id)}/review`, { method: "POST", body: { decision } }),
 
   myTasks: () => apiRequest("/tasks/mine"),
-  completeTask: (id) => apiRequest(`/tasks/${id}/complete`, { method: "POST" }),
+  completeTask: (id) => apiRequest(`/tasks/${encodeURIComponent(id)}/complete`, { method: "POST" }),
 };
 
 function requireChildAuth() {

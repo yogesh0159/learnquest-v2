@@ -5,6 +5,9 @@ CREATE TABLE IF NOT EXISTS parents (
   name TEXT NOT NULL,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  token_version INTEGER NOT NULL DEFAULT 0,
+  consent_at TEXT,
+  consent_version TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -12,12 +15,13 @@ CREATE TABLE IF NOT EXISTS children (
   id TEXT PRIMARY KEY,
   parent_id TEXT NOT NULL REFERENCES parents(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
-  age INTEGER NOT NULL CHECK(age BETWEEN 4 AND 12),
+  age INTEGER NOT NULL CHECK(age BETWEEN 4 AND 99),
   age_group TEXT NOT NULL,
   class TEXT,
   language TEXT NOT NULL DEFAULT 'en',
   avatar TEXT NOT NULL DEFAULT '🦊',
   pin TEXT NOT NULL,
+  token_version INTEGER NOT NULL DEFAULT 0,
   xp INTEGER NOT NULL DEFAULT 0,
   coins INTEGER NOT NULL DEFAULT 0,
   overall_level INTEGER NOT NULL DEFAULT 1,
@@ -282,4 +286,12 @@ CREATE TABLE IF NOT EXISTS jungle_subject_stats (
   correct INTEGER NOT NULL DEFAULT 0,
   attempted INTEGER NOT NULL DEFAULT 0,
   UNIQUE(child_id, subject)
+);
+
+-- wrong login tries (backend/utils/login-guard.js); the id is a one-way hash, never an email or an IP address
+CREATE TABLE IF NOT EXISTS login_guard (
+  id TEXT PRIMARY KEY,
+  failures INTEGER NOT NULL DEFAULT 0,
+  last_failed_ms INTEGER NOT NULL DEFAULT 0,
+  locked_until_ms INTEGER NOT NULL DEFAULT 0
 );

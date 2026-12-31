@@ -31,8 +31,8 @@ const call = async (base, method, url, body, token) => {
 test("a parent can delete one child profile, then the whole account; other families are untouched", async () => {
   const { proc, base, dbFile } = await startServer();
   try {
-    const A = (await call(base, "POST", "/api/auth/parent/signup", { name: "Parent A", email: "a@example.com", password: "secret1" })).json;
-    const B = (await call(base, "POST", "/api/auth/parent/signup", { name: "Parent B", email: "b@example.com", password: "secret2" })).json;
+    const A = (await call(base, "POST", "/api/auth/parent/signup", { name: "Parent A", email: "a@example.com", password: "mango-tree-1", consent: true })).json;
+    const B = (await call(base, "POST", "/api/auth/parent/signup", { name: "Parent B", email: "b@example.com", password: "mango-tree-2", consent: true })).json;
     assert.ok(A.token && B.token);
     const a1 = (await call(base, "POST", "/api/auth/child/create", { name: "Kid A1", age: 7, pin: "1234", language: "en" }, A.token)).json.child;
     const a2 = (await call(base, "POST", "/api/auth/child/create", { name: "Kid A2", age: 8, pin: "2345", language: "hi" }, A.token)).json.child;
@@ -55,8 +55,8 @@ test("a parent can delete one child profile, then the whole account; other famil
     assert.equal((await call(base, "DELETE", `/api/parent/child/${b1.id}`, null, A.token)).status, 403);
     const kidToken = (await call(base, "POST", "/api/auth/child/login", { childId: a1.id, pin: "1234" })).json.token;
     assert.equal((await call(base, "DELETE", `/api/parent/child/${a1.id}`, null, kidToken)).status, 403);
-    assert.equal((await call(base, "DELETE", "/api/parent/account", { password: "secret1" }, kidToken)).status, 403);
-    assert.equal((await call(base, "DELETE", "/api/parent/account", { password: "secret1" })).status, 401);
+    assert.equal((await call(base, "DELETE", "/api/parent/account", { password: "mango-tree-1", consent: true }, kidToken)).status, 403);
+    assert.equal((await call(base, "DELETE", "/api/parent/account", { password: "mango-tree-1", consent: true })).status, 401);
 
     // delete one child: its data is gone, the sibling stays
     assert.equal((await call(base, "DELETE", `/api/parent/child/${a1.id}`, null, A.token)).status, 200);
@@ -67,21 +67,21 @@ test("a parent can delete one child profile, then the whole account; other famil
     // wrong / empty password does NOT delete (and answers 403, which does not sign the user out)
     assert.equal((await call(base, "DELETE", "/api/parent/account", { password: "wrong" }, A.token)).status, 403);
     assert.equal((await call(base, "DELETE", "/api/parent/account", {}, A.token)).status, 403);
-    assert.equal((await call(base, "POST", "/api/auth/parent/login", { email: "a@example.com", password: "secret1" })).status, 200);
+    assert.equal((await call(base, "POST", "/api/auth/parent/login", { email: "a@example.com", password: "mango-tree-1", consent: true })).status, 200);
 
     // right password: everything of family A is gone
-    const del = await call(base, "DELETE", "/api/parent/account", { password: "secret1" }, A.token);
+    const del = await call(base, "DELETE", "/api/parent/account", { password: "mango-tree-1" }, A.token);
     assert.equal(del.status, 200); assert.equal(del.json.deleted, "account");
-    assert.equal((await call(base, "POST", "/api/auth/parent/login", { email: "a@example.com", password: "secret1" })).status, 401);
+    assert.equal((await call(base, "POST", "/api/auth/parent/login", { email: "a@example.com", password: "mango-tree-1", consent: true })).status, 401);
     assert.equal((await call(base, "POST", "/api/auth/child/login", { childId: a2.id, pin: "2345" })).status, 401);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM parents WHERE email = 'a@example.com'").get().n, 0);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM children WHERE id IN (?,?)").get(a1.id, a2.id).n, 0);
     for (const t of ["child_level_progress", "child_rewards", "child_equipped_rewards", "game_runs", "question_log", "daily_activity", "mission_sessions", "mission_attempts", "level_run_stats", "parent_tasks", "jungle_runs", "jungle_subject_stats"]) assert.equal(count(t, [a1.id, a2.id]), 0, t);
     // a deleted account cannot be deleted twice
-    assert.equal((await call(base, "DELETE", "/api/parent/account", { password: "secret1" }, A.token)).status, 404);
+    assert.equal((await call(base, "DELETE", "/api/parent/account", { password: "mango-tree-1" }, A.token)).status, 401);
 
     // family B is untouched
-    assert.equal((await call(base, "POST", "/api/auth/parent/login", { email: "b@example.com", password: "secret2" })).status, 200);
+    assert.equal((await call(base, "POST", "/api/auth/parent/login", { email: "b@example.com", password: "mango-tree-2", consent: true })).status, 200);
     assert.equal((await call(base, "POST", "/api/auth/child/login", { childId: b1.id, pin: "3456" })).status, 200);
     assert.ok(count("child_level_progress", [b1.id]) >= 1);
     db.close();

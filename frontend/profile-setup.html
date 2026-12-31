@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="LearnQuest" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" /><link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" />
 <title>Create Child Profile — LearnQuest</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/components.css">
 <style>
@@ -54,11 +54,12 @@
         <form id="profileForm">
           <div class="field">
             <label data-i18n="profile_name_label">Child's Name</label>
-            <input type="text" id="pName" required>
+            <input type="text" id="pName" maxlength="120" autocomplete="off" required>
           </div>
           <div class="field">
             <label data-i18n="profile_age_label">Age</label>
-            <input type="number" id="pAge" min="4" max="12" required>
+            <input type="number" id="pAge" min="4" max="99" required>
+            <p class="muted" style="margin:4px 0 0;font-size:.85rem" data-i18n="profile_age_hint">4 to 99. Grown-ups can add a profile for themselves too. A nickname is enough.</p>
           </div>
           <div class="field">
             <label data-i18n="profile_class_label">Class (optional)</label>
@@ -81,7 +82,7 @@
           </div>
           <div class="field">
             <label data-i18n="profile_pin_label">Set a 4-digit PIN</label>
-            <input type="password" id="pPin" inputmode="numeric" maxlength="4" pattern="\d{4}" required>
+            <input type="password" id="pPin" autocomplete="new-password" inputmode="numeric" maxlength="4" pattern="\d{4}" required>
           </div>
           <div id="formError" class="error-text hidden"></div>
           <button type="submit" id="createProfileBtn" class="btn btn-primary btn-block" data-i18n="profile_save_button">Create Profile</button>

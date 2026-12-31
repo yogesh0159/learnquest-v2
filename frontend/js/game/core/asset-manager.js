@@ -1,10 +1,8 @@
 export const THREE_MODULE_URLS = Object.freeze([
   "/vendor/three/three.module.js",
-  "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
-  "https://unpkg.com/three@0.185.1/build/three.module.js",
 ]);
 
-/** Load the first available module without making a CDN a hard dependency. */
+/** Loads the first module that works. Only addresses of our own server: code from other servers is not run (see backend/utils/csp.js). */
 export async function loadModuleWithFallback(urls, importer = (url) => import(url)) {
   let lastError = null;
   for (const url of urls) {

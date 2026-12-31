@@ -8,7 +8,12 @@
 <meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="LearnQuest" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" /><link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" />
-  <title>LearnQuest Jungle Run - Local 3D</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="LearnQuest">
+<meta property="og:title" content="LearnQuest Jungle Run: play and learn for real life">
+<meta property="og:description" content="Free 3D learning game for ages 4 to 60+. Useful questions about health, money, safety, science and phones in English, Hindi and Marathi.">
+<meta property="og:image" content="https://yogesh0159.github.io/learnquest-v2/assets/share/learnquest-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A boy runs through a 3D jungle and collects coins">
+<meta name="twitter:card" content="summary_large_image">
+  <title>LearnQuest Jungle Run</title>
   <link rel="stylesheet" href="/css/jungle-local-preview.css" />
   <script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
 <script src="/js/lq-platform.js"></script>
@@ -59,6 +64,7 @@
       <div class="modes"><button id="familyBtn" type="button" data-i18n="menu.family">Family match</button><button id="calmBtn" type="button" data-i18n="menu.calm">Calm walk</button><button id="labRunBtn" type="button" data-i18n="menu.lab2">Science lab</button><button id="cardsBtn" type="button">Fact cards</button></div>
       <div id="dailyBox" class="daily" hidden></div>
       <details id="settingsBox"><summary data-i18n="menu.settings">Settings &amp; rewards</summary><div id="settingsBody"></div></details>
+      <div class="modes webonly" id="tellRow"><button id="inviteBtn" type="button" data-i18n="menu.share">Share the game</button><button id="feedbackBtn" type="button" data-i18n="menu.feedback">Feedback</button></div>
       <p class="small keyhint"><span data-i18n="menu.enter">Press Enter to start</span></p>
     </div>
   </section>

@@ -6,6 +6,7 @@ const { nanoid } = require("nanoid");
 const db = require("../db");
 const { requireAuth } = require("../utils/auth");
 const asyncRoute = require("../utils/async-route");
+const { writeLimiter } = require("../utils/rate-limit");
 
 const router = express.Router();
 const SUBJECTS = Object.freeze({ math: "Maths", patterns: "Patterns", spelling: "Spelling", science: "Science", shapes: "Shapes",
@@ -33,7 +34,7 @@ function readRun(body, nowMs = Date.now()) {
   return { run: { runId, seconds, distance, score, coins, correct, attempted, subjects, bestStreak: whole(body.bestStreak, 0, attempted), grade: whole(body.grade, 1, 3), day: utcDay(playedAt) } };
 }
 
-router.post("/", requireAuth("child"), asyncRoute(async (req, res) => {
+router.post("/", requireAuth("child"), writeLimiter, asyncRoute(async (req, res) => {
   const { run, error } = readRun(req.body);
   if (error) return res.status(400).json({ error });
   const childId = req.user.id;
