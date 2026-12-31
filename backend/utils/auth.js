@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 
@@ -15,6 +16,9 @@ function checkSecret(secret, production = isProd) {
 const checked = checkSecret(process.env.JWT_SECRET);
 if (checked.weak) console.warn("SECURITY: JWT_SECRET is shorter than 32 characters. Use a longer random text (changing it signs everybody out once).");
 const JWT_SECRET = checked.secret;
+
+/** A code that stands for an email or a network address. Made with the secret of the server: without it nobody can find out whose code it is. */
+const fingerprint = (value) => crypto.createHmac("sha256", JWT_SECRET).update(String(value)).digest("hex").slice(0, 40);
 
 const PASSWORD_COST = 11;
 const PIN_COST = 8;
@@ -95,4 +99,4 @@ function requireAuth(role, { lookup = lookupAccount } = {}) {
   };
 }
 
-module.exports = { signToken, readToken, requireAuth, hashPin, verifyPin, isBcryptHash, hashPassword, verifyPassword, needsRehash, checkSecret, DUMMY_PIN_HASH };
+module.exports = { fingerprint, signToken, readToken, requireAuth, hashPin, verifyPin, isBcryptHash, hashPassword, verifyPassword, needsRehash, checkSecret, DUMMY_PIN_HASH };

@@ -2,8 +2,8 @@
 //   child PIN (only 10,000 possibilities): counted for the child itself, whoever tries. A parent can set a new PIN, which also unlocks.
 //   parent password: counted for "this e-mail from this address", and - much later - for the e-mail alone, so that a stranger
 //   cannot easily lock somebody else out.
-const crypto = require("crypto");
 const db = require("../db");
+const { fingerprint } = require("./auth");
 
 const MINUTE = 60000, HOUR = 60 * MINUTE, FORGET = 7 * 24 * HOUR;
 const RULES = {
@@ -11,7 +11,7 @@ const RULES = {
   parentAddress: (n) => (n < 8 ? 0 : n < 16 ? 10 * MINUTE : HOUR),
   parentAccount: (n) => (n < 60 ? 0 : 15 * MINUTE),
 };
-const keyFor = (kind, value) => `${kind}:${crypto.createHash("sha256").update(String(value)).digest("hex").slice(0, 40)}`;      // no e-mail or IP address is stored in readable form
+const keyFor = (kind, value) => `${kind}:${fingerprint(value)}`;      // no e-mail or IP address is stored in readable form
 
 /** @returns {Promise<number>} milliseconds until the next try is allowed (0 = allowed) */
 async function lockedFor(keys, now = Date.now()) {

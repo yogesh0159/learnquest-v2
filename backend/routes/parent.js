@@ -298,7 +298,7 @@ router.get("/tasks/:childId", requireAuth("parent"), asyncRoute(async (req, res)
 // ---------------------------------------------------------------------------
 // Account security.  Dangerous steps ask for the password again, so that a phone left open is not enough; wrong tries lock like at the login.
 // ---------------------------------------------------------------------------
-async function passwordAgain(req, res, given) {
+async function confirmOwner(req, res, given) {
   const key = guard.keyFor("re", req.user.id); const wait = await guard.lockedFor([key]);
   if (wait) { guard.lockedAnswer(res, wait); return null; }
   const parent = await db.one("SELECT * FROM parents WHERE id = ?", [req.user.id]);
@@ -312,7 +312,7 @@ async function passwordAgain(req, res, given) {
 
 // New password: every other device is signed out; this one gets a fresh login.
 router.post("/password", authLimiter, requireAuth("parent"), asyncRoute(async (req, res) => {
-  const parent = await passwordAgain(req, res, req.body?.currentPassword); if (!parent) return;
+  const parent = await confirmOwner(req, res, req.body?.currentPassword); if (!parent) return;
   const problem = passwordProblem(req.body?.newPassword, parent) || (req.body.newPassword === req.body.currentPassword ? "Please choose a new password" : null);
   if (problem) return res.status(400).json({ error: problem, code: "WEAK_PASSWORD" });
   await db.run("UPDATE parents SET password_hash = ?, token_version = token_version + 1 WHERE id = ?", [await hashPassword(req.body.newPassword), parent.id]);
@@ -361,7 +361,7 @@ router.delete("/child/:childId", requireAuth("parent"), asyncRoute(async (req, r
 // so that a phone left open cannot erase a family's data. A wrong password answers 403 (not 401: the web / app code
 // signs people out on 401).
 router.delete("/account", authLimiter, requireAuth("parent"), asyncRoute(async (req, res) => {
-  const checked = await passwordAgain(req, res, req.body?.password); if (!checked) return;
+  const checked = await confirmOwner(req, res, req.body?.password); if (!checked) return;
   const parent = checked;
   await db.transaction(async (tx) => {
     await tx.run("DELETE FROM children WHERE parent_id = ?", [parent.id]);
