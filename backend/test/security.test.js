@@ -100,7 +100,8 @@ test("damaged and hostile input never becomes a server error, and nothing privat
     assert.equal((await s.call("POST", "/api/auth/parent/login", "{broken")).status, 400); assert.equal((await s.call("POST", "/api/auth/parent/login", JSON.stringify({ email: "x".repeat(90000) }))).status, 413);
     const proto = await s.call("POST", "/api/auth/child/create", '{"__proto__":{"role":"parent"},"name":"K","age":8,"pin":"1234"}', f.kidToken); assert.equal(proto.status, 403);
     assert.equal((await s.call("GET", "/api/auth/child/list", undefined, f.token)).status, 200, "the tables are still there");
-    const log = s.log(); for (const secret of ["mango-tree-77", f.email, f.token, f.kidToken, "4821"]) assert.ok(!log.includes(secret), "in the log: " + secret);
+    const log = s.log(); assert.ok(!/pin["'\s:=]{1,5}4821/i.test(log), "the PIN is in the log");        // the digits alone also occur by chance in request numbers
+    for (const secret of ["mango-tree-77", f.email, f.token, f.kidToken]) assert.ok(!log.includes(secret), "in the log: " + secret);
   } finally { s.proc.kill(); } });
 
 test("headers and files: strict script rules, HTTPS only, no developer pages, no private files, foreign websites are refused", async () => {

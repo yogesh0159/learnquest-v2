@@ -9,7 +9,7 @@
     "sync": "npm run sync-web && cap sync",
     "android": "npm run sync && cap open android",
     "ios": "npm run sync && cap open ios",
-    "assets": "capacitor-assets generate --android --ios"
+    "assets": "npx --yes @capacitor/assets@3.0.5 generate --android --ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
@@ -20,7 +20,6 @@
     "@capacitor/status-bar": "^8.0.4"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.5.3"
   }
 }
