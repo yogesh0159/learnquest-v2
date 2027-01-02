@@ -63,7 +63,7 @@ else { const mm = JSON.parse(fs.readFileSync(mf, "utf8")); fs.writeFileSync(mf, 
   s = s.replace(/\s*<a [^>]*data-family[^>]*>[^<]*<\/a>/g, "").replace(/\s*<p [^>]*data-family[^>]*>[\s\S]*?<\/p>/g, "");     // accounts (Parents / Kids / free-runs note) need the backend
   fs.writeFileSync(f, s);
   const g = path.join(out, "jungle-local-preview.html"); let h = fs.readFileSync(g, "utf8");
-  fs.writeFileSync(g, h.replace(/\s*<a [^>]*data-family[^>]*>[^<]*<\/a>/g, "")); }
+  fs.writeFileSync(g, h.replace(/\s*<a [^>]*data-family[^>]*>[^<]*<\/a>/g, "").replace("<title>", '<meta name="lq-server" content="none">\n  <title>')); }                  // no accounts here: play without a limit (free-plays.js)
 
 // GitHub Pages cannot send security headers, so every page carries the same script rules as the server inside the page (backend/utils/csp.js).
 // Done last: the fingerprints must belong to the final text of the inline scripts.

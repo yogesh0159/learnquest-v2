@@ -1,7 +1,7 @@
 {
- "version": "26daf7ae23f0",
+ "version": "1343ae83e9a6",
  "assetsVersion": "e39952a84472",
- "shellBytes": 3598937,
+ "shellBytes": 3599421,
  "packBytes": 26807796,
  "shell": [
   {
@@ -306,8 +306,8 @@
   },
   {
    "url": "/js/game/jungle-run/free-plays.js",
-   "hash": "55afde6567fd",
-   "bytes": 2372
+   "hash": "422ff645d19d",
+   "bytes": 2856
   },
   {
    "url": "/js/game/jungle-run/fx-manager.js",
