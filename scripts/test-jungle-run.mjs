@@ -6,6 +6,7 @@ import { neutralizeRootMotion, measureRootMotion } from "../frontend/js/game/jun
 import { mulberry32, seededFor as sf } from "../frontend/js/game/jungle-run/rng.js";
 import { pickSubject } from "../frontend/js/game/jungle-run/question-generator.js";
 import { Profile, TRAILS, SUBJECTS } from "../frontend/js/game/jungle-run/profile.js";
+import { takeOverProgress } from "../frontend/js/game/jungle-run/score-move.js";
 import { ACHIEVEMENTS, evaluateAchievements } from "../frontend/js/game/jungle-run/achievements.js";
 
 let passed = 0;
@@ -578,6 +579,14 @@ test("fact cards: one per fact, only for real facts, kept in the profile, damage
 });
 
 await Promise.all(pending);
+console.log("move to a new address");
+test("progress from the old address is taken over once, cleaned, and never replaces progress that is there", () => {
+  const enc = (o) => "#move=" + Buffer.from(JSON.stringify(o)).toString("base64url"); const store = (init = {}) => { const m = { ...init }; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, m }; }; let cleared = 0; const clear = () => cleared++;
+  const old = { games: 9, best: 4321, totalCoins: "777", correctTotal: 60, achievements: { gyani: 5, "<img>": 1 }, cards: [FACTS[0].id, "<b>"], settings: { age: "senior", ageChosen: true, language: "hi", bigText: "<x>", evil: 1, subjects: ["life", 5] }, evil: "<script>" };
+  const s = store(); assert.equal(takeOverProgress({ hash: enc(old), storage: s, clear }), true); const d = new Profile(s).data; assert.equal(cleared, 1);
+  assert.deepEqual([d.games, d.best, d.totalCoins, d.correctTotal, d.settings.age, d.settings.language, d.settings.subjects, d.cards, d.achievements], [9, 4321, 777, 60, "senior", "hi", ["life"], [FACTS[0].id], { gyani: 5 }]); assert.ok(!/<|evil/.test(JSON.stringify(s.m)));
+  assert.equal(takeOverProgress({ hash: enc({ games: 99, best: 1 }), storage: s, clear }), false); assert.equal(new Profile(s).data.best, 4321);
+  for (const h of ["", "#move=%%", "#move=abcd", enc(null), enc([1]), enc({ games: 0 }), "#how"]) assert.equal(takeOverProgress({ hash: h, storage: store(), clear }), false, h); });
 console.log("coach Gyani and the title");
 test("50 right answers in all runs together give the title Gyani, once; the words exist in three languages and nobody says Teacher any more", () => {
   const ids = (total, now) => evaluateAchievements({ correct: now }, { games: 2, totalCoins: 0, correctTotal: total, achievements: {} }); assert.ok(!ids(40, 9).includes("gyani") && ids(40, 10).includes("gyani") && ids(50, 0).includes("gyani"));

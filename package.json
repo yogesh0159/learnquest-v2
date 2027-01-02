@@ -36,6 +36,7 @@
     "mobile:sync": "cd mobile && npm run sync",
     "mobile:android": "cd mobile && npm run android",
     "mobile:ios": "cd mobile && npm run ios",
+    "cloudflare:build": "node scripts/build-cloudflare.mjs",
     "pages:build": "node scripts/build-pages.mjs --base / --out site",
     "pages:serve": "node scripts/serve-pages.mjs site / 8080",
     "pages:test": "node scripts/test-pages.mjs site /"
