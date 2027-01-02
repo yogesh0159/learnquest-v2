@@ -1,6 +1,6 @@
 # GyanRun (before: LearnQuest Jungle Run)
 
-**Play it live (GitHub Pages):** `https://YOUR-USER.github.io/YOUR-REPOSITORY/`  ·  setup steps: [GITHUB_PAGES.md](GITHUB_PAGES.md)  ·  all platforms (Android, iPhone, desktop): [PLATFORMS.md](PLATFORMS.md)
+**Play it live:** https://gyanrun.pages.dev  ·  setup steps: [GITHUB_PAGES.md](GITHUB_PAGES.md)  ·  all platforms (Android, iPhone, desktop): [PLATFORMS.md](PLATFORMS.md)
 
 # GyanRun — 3D Jungle Runner + Learning Platform
 

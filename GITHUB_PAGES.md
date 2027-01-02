@@ -1,5 +1,7 @@
 # Put GyanRun on GitHub and run it live from there (GitHub Pages)
 
+> **Since 2 January 2027 the website is at https://gyanrun.pages.dev (Cloudflare Pages, free).** Every push to `main` publishes it. Project `gyanrun` in the Cloudflare dashboard: build command `npm ci --omit=dev --ignore-scripts && npm run cloudflare:build`, output folder `site`, variable `SKIP_DEPENDENCY_INSTALL=1`. The old GitHub address only leads there (`scripts/build-moved.mjs`). The steps below are for publishing on GitHub Pages instead.
+
 After this, **every `git push` publishes the game** at `https://<your-user>.github.io/<repository-name>/` - on phones, tablets and computers, installable as an app, and playable offline.
 
 ## One-time steps (about 10 minutes)
