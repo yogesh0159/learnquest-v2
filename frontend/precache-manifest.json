@@ -1,7 +1,7 @@
 {
- "version": "70b3f533c731",
+ "version": "c7e5640fb655",
  "assetsVersion": "e39952a84472",
- "shellBytes": 3602443,
+ "shellBytes": 3602629,
  "packBytes": 26807796,
  "shell": [
   {
@@ -121,8 +121,8 @@
   },
   {
    "url": "/index.html",
-   "hash": "bb35f8c4bcf9",
-   "bytes": 13061
+   "hash": "1e25a1ad3427",
+   "bytes": 13154
   },
   {
    "url": "/js/api.js",
@@ -721,8 +721,8 @@
   },
   {
    "url": "/",
-   "hash": "bb35f8c4bcf9",
-   "bytes": 13061
+   "hash": "1e25a1ad3427",
+   "bytes": 13154
   }
  ],
  "offlinePack": [
