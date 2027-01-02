@@ -365,7 +365,7 @@ test("reading time: by default the runner WAITS until the child taps Ready! (no 
 });
 
 console.log("free runs");
-import { FreePlays, backendReachable, accountUrl, FREE_PLAYS } from "../frontend/js/game/jungle-run/free-plays.js";
+import { FreePlays, backendReachable, accountUrl, FREE_PLAYS, withoutServer } from "../frontend/js/game/jungle-run/free-plays.js";
 const fpStore = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 test("three free runs without an account: the 4th is refused; the counter is remembered between visits", () => {
   const s = fpStore(); let fp = new FreePlays({ storage: s, search: "" }); assert.equal(FREE_PLAYS, 3);
@@ -376,6 +376,8 @@ test("a signed-in parent or child plays without a limit; ?freeplays=off and ?fre
   for (const role of ["parent", "child"]) { const fp = new FreePlays({ storage: fpStore({ lq_token: "abc", lq_role: role, lq_free_plays: "9" }), search: "" }); assert.ok(fp.loggedIn && fp.canPlay() && fp.left === Infinity); fp.record(); assert.equal(fp.used, 9); }
   assert.ok(!new FreePlays({ storage: fpStore({ lq_token: "abc" }), search: "" }).loggedIn);                          // a token without a role is not a login
   assert.ok(new FreePlays({ storage: fpStore({ lq_free_plays: "7" }), search: "?freeplays=off" }).canPlay());
+  const page = (content) => ({ querySelector: () => (content ? { content } : null) }); assert.ok(withoutServer(page("none"), "") && !withoutServer(page("none"), "https://x.example") && !withoutServer(page(""), ""));       // the website without a server: no limit
+  const free = new FreePlays({ storage: fpStore({ lq_free_plays: "7" }), search: "", unlimited: true }); assert.ok(free.canPlay() && !free.limited); assert.ok(!new FreePlays({ storage: fpStore({ lq_free_plays: "7" }), search: "", unlimited: false }).canPlay());
   const r = fpStore({ lq_free_plays: "7" }); assert.ok(new FreePlays({ storage: r, search: "?freeplays=reset" }).canPlay());
   const broken = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); }, removeItem() { throw new Error("blocked"); } }; const fp = new FreePlays({ storage: broken, search: "" }); assert.equal(fp.used, 0); assert.doesNotThrow(() => fp.record()); assert.ok(fp.canPlay());
 });
