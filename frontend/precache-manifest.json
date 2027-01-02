@@ -1,7 +1,7 @@
 {
- "version": "18099141ae30",
+ "version": "70b3f533c731",
  "assetsVersion": "e39952a84472",
- "shellBytes": 3602378,
+ "shellBytes": 3602443,
  "packBytes": 26807796,
  "shell": [
   {
@@ -121,8 +121,8 @@
   },
   {
    "url": "/index.html",
-   "hash": "a17f1c4244b9",
-   "bytes": 13146
+   "hash": "bb35f8c4bcf9",
+   "bytes": 13061
   },
   {
    "url": "/js/api.js",
@@ -586,8 +586,8 @@
   },
   {
    "url": "/jungle-local-preview.html",
-   "hash": "a53908db1ff0",
-   "bytes": 10375
+   "hash": "130922f31338",
+   "bytes": 10341
   },
   {
    "url": "/locales/en.json",
@@ -631,8 +631,8 @@
   },
   {
    "url": "/privacy.html",
-   "hash": "7bf6d7ab0160",
-   "bytes": 7640
+   "hash": "3bd8d24104e5",
+   "bytes": 7909
   },
   {
    "url": "/profile-setup.html",
@@ -721,8 +721,8 @@
   },
   {
    "url": "/",
-   "hash": "a17f1c4244b9",
-   "bytes": 13146
+   "hash": "bb35f8c4bcf9",
+   "bytes": 13061
   }
  ],
  "offlinePack": [
