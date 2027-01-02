@@ -1,7 +1,7 @@
 # Publishes the game to GitHub Pages every time you push to the main branch.
 # One-time setup in your repository:  Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
 # Live address afterwards:  https://<your-user>.github.io/<repository-name>/
-name: Deploy LearnQuest to GitHub Pages
+name: Deploy GyanRun to GitHub Pages
 
 on:
   push:

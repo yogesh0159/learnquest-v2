@@ -43,9 +43,9 @@ export class AudioManager {
   async unlock() {
     if (!this.ctx) {
       const Ctor = globalThis.AudioContext || globalThis.webkitAudioContext;
-      if (!Ctor) { this.logger.warn?.("[LearnQuest] WebAudio is not available: the game will run silently"); return false; }
-      try { this.ctx = new Ctor({ latencyHint: "interactive" }); this._build(); } catch (e) { this.logger.warn?.("[LearnQuest] Audio init failed:", e.message); this.ctx = null; return false; }
-      this.logger.info?.("[LearnQuest] Audio ready");
+      if (!Ctor) { this.logger.warn?.("[GyanRun] WebAudio is not available: the game will run silently"); return false; }
+      try { this.ctx = new Ctor({ latencyHint: "interactive" }); this._build(); } catch (e) { this.logger.warn?.("[GyanRun] Audio init failed:", e.message); this.ctx = null; return false; }
+      this.logger.info?.("[GyanRun] Audio ready");
     }
     if (this.ctx.state === "suspended" && this.ctx.resume && !this.heldSuspended) { try { await this.ctx.resume(); } catch { /* still blocked */ } }
     if (this.wantMusic && !this.musicOn) this.startMusic();

@@ -38,7 +38,7 @@ const PAGES = [
   ["Characters & animations (Lab)", "Boy and Girl, every animation clip, camera views.", "/jungle-local-preview.html?lab=1&tools=1", false],
   ["3D asset gallery", "Orbit every GLB, runtime vs original, wireframe, clips.", "/asset-gallery.html", false],
   ["Self-check & speed test", "About 25 automatic checks + real FPS on your PC.", "/selftest.html", false],
-  ["Home page", "LearnQuest landing page.", "/index.html", false],
+  ["Home page", "GyanRun landing page.", "/index.html", false],
   ["Parent sign-in / sign-up", "Create or log into a parent account.", "/parent.html", true],
   ["Create child profile", "Add a child with avatar and PIN.", "/profile-setup.html", true],
   ["Child login", "Pick a child and enter the PIN.", "/child-login.html", true],
@@ -91,7 +91,7 @@ async function makeFamily() {
   });
 }
 $("mkFamily").addEventListener("click", () => makeFamily().catch((e) => log("Error: " + e.message)));
-$("signOut").addEventListener("click", () => { localStorage.removeItem("lq_token"); localStorage.removeItem("lq_role"); log("Signed out of the LearnQuest session."); });
+$("signOut").addEventListener("click", () => { localStorage.removeItem("lq_token"); localStorage.removeItem("lq_role"); log("Signed out of the GyanRun session."); });
 
 /* ------------------------------------------------------------ Jungle Run */
 const runUrl = () => {
@@ -135,7 +135,7 @@ $("pAch").addEventListener("click", (e) => { const c = e.target.closest("[data-a
 $("pUnlock").addEventListener("click", () => { const p = loadP(); p.data.totalCoins = Math.max(p.data.totalCoins, 1000); ACHIEVEMENTS.forEach((a) => { p.data.achievements[a.id] ||= Date.now(); }); p.data.settings.subjects = Object.keys(SUBJECTS); p.data.settings.grade = 3; p.save(); renderProfile(); });
 $("pFresh").addEventListener("click", () => { if (confirm("Reset the player profile in this browser to a brand-new player?")) { localStorage.removeItem(PROFILE_KEY); localStorage.removeItem("learnquest.jungle.audio"); renderProfile(); status(); } });
 $("pExport").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(loadP().data, null, 2)], { type: "application/json" })); a.download = "learnquest-profile.json"; a.click(); });
-$("pImport").addEventListener("change", async (e) => { try { const data = JSON.parse(await e.target.files[0].text()); localStorage.setItem(PROFILE_KEY, JSON.stringify(data)); renderProfile(); status(); } catch { alert("That file is not a valid LearnQuest profile."); } });
+$("pImport").addEventListener("change", async (e) => { try { const data = JSON.parse(await e.target.files[0].text()); localStorage.setItem(PROFILE_KEY, JSON.stringify(data)); renderProfile(); status(); } catch { alert("That file is not a valid GyanRun profile."); } });
 renderProfile();
 
 /* ----------------------------------------------------------------- sound */

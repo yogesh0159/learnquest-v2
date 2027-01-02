@@ -2,8 +2,8 @@
   "name": "learnquest-desktop",
   "version": "1.0.0",
   "private": true,
-  "description": "LearnQuest Jungle Run - desktop app (Windows, macOS, Linux)",
-  "author": "LearnQuest",
+  "description": "GyanRun - desktop app (Windows, macOS, Linux)",
+  "author": "GyanRun",
   "main": "main.js",
   "scripts": {
     "prepare-app": "node prepare.mjs",
@@ -20,7 +20,7 @@
   "overrides": { "semver@^7": "^7.8.6" },
   "build": {
     "appId": "com.learnquest.junglerun",
-    "productName": "LearnQuest Jungle Run",
+    "productName": "GyanRun",
     "files": ["main.js", "preload.js", "server.js", "app/**/*", "package.json"],
     "directories": { "output": "dist", "buildResources": "build" },
     "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },

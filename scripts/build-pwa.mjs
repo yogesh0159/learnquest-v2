@@ -19,7 +19,7 @@ const add = (list, url, file) => { if (!seen.has(url) && fs.existsSync(file)) { 
 
 for (const file of walk(fe).sort()) {
   const rel = path.relative(fe, file).split(path.sep).join("/"); const url = "/" + rel;
-  if (rel.startsWith("docs/") || rel === "precache-manifest.json" || rel === "sw.js" || rel === "assets/icons/icon-1024.png") continue;
+  if (rel.startsWith("docs/") || rel === "precache-manifest.json" || rel === "sw.js" || rel === "sitemap.xml" || rel === "robots.txt" || rel.startsWith("tips/") || rel === "assets/icons/icon-1024.png") continue;
   if (rel.startsWith("assets/jungle/runtime/") && rel.endsWith(".glb")) { add(pack, url, file); continue; }
   if (rel.startsWith("assets/") && !rel.startsWith("assets/icons/")) continue;            // other models: cached on demand only
   add(shell, url, file);

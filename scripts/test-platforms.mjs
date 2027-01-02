@@ -1,4 +1,4 @@
-// Checks everything that makes LearnQuest an installable website and an Android / iOS / desktop app, without needing Android Studio, Xcode or a store account.
+// Checks everything that makes GyanRun an installable website and an Android / iOS / desktop app, without needing Android Studio, Xcode or a store account.
 // Run: npm run platforms:test
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -12,7 +12,7 @@ let passed = 0; const test = (name, fn) => { fn(); passed++; console.log("  ok -
 const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
 const P = require(path.join(root, "frontend/js/lq-platform.js"));
 const UA = { iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", pixel: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36",
-  edge: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/154 Safari/537.36 Edg/154", mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17 Safari/605.1.15", electron: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) LearnQuest/1.0 Chrome/120 Electron/33.0.0 Safari/537.36" };
+  edge: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/154 Safari/537.36 Edg/154", mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17 Safari/605.1.15", electron: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) GyanRun/1.0 Chrome/120 Electron/33.0.0 Safari/537.36" };
 
 console.log("platform detection");
 test("detects web, installed web app, Android app, iPhone, iPad, Windows, Mac and the desktop app", () => {
@@ -58,7 +58,7 @@ test("the service worker never caches /api, keeps its manifest across restarts, 
 
 console.log("Android and iOS apps (Capacitor)");
 const cfg = JSON.parse(read("mobile/capacitor.config.json"));
-test("app id, name, web folder and https scheme are set", () => { assert.equal(cfg.appId, "com.learnquest.junglerun"); assert.equal(cfg.appName, "LearnQuest"); assert.equal(cfg.webDir, "www"); assert.equal(cfg.server.androidScheme, "https"); });
+test("app id, name, web folder and https scheme are set", () => { assert.equal(cfg.appId, "com.learnquest.junglerun"); assert.equal(cfg.appName, "GyanRun"); assert.equal(cfg.webDir, "www"); assert.equal(cfg.server.androidScheme, "https"); });
 test("Android project: vibrate + keep-awake permissions, full-screen activity, screen kept on, sound without a first tap, backups off", () => {
   const man = read("mobile/android/app/src/main/AndroidManifest.xml"); for (const k of ["android.permission.INTERNET", "android.permission.VIBRATE", "android.permission.WAKE_LOCK", 'allowBackup="false"', "fullSensor"]) assert.ok(man.includes(k), k);
   const act = read("mobile/android/app/src/main/java/com/learnquest/junglerun/MainActivity.java"); for (const k of ["FLAG_KEEP_SCREEN_ON", "setMediaPlaybackRequiresUserGesture(false)", "hide(WindowInsetsCompat.Type.systemBars())"]) assert.ok(act.includes(k), k);

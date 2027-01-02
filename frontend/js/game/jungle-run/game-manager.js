@@ -40,7 +40,7 @@ import { BIOMES, BIOME_LENGTH } from "./biome-data.js";
 import { DebugPanel } from "./debug-panel.js";
 import { makeGroundTexture, makeSkyDome } from "./textures.js";
 
-const TAG = "[LearnQuest]";
+const TAG = "[GyanRun]";
 const FOG = 0xc4ead8;
 const BEST_KEY = "learnquest.jungle.best";
 
@@ -98,7 +98,7 @@ export class GameManager {
     this.hud.show("loading", true);
     await this._detectDevice();
     // The C / C++ core (WebAssembly). Optional: any problem -> the identical JavaScript reference runs instead.
-    this.native = (this.params.get("wasm") !== "0" && this.profile.settings.nativeCore !== false) ? await loadNativeCore({ logger: { info: (m) => this.log(m.replace(/^\[LearnQuest\] /, "")), warn: (m) => this.logger.warn?.(m) } }) : null;
+    this.native = (this.params.get("wasm") !== "0" && this.profile.settings.nativeCore !== false) ? await loadNativeCore({ logger: { info: (m) => this.log(m.replace(/^\[GyanRun\] /, "")), warn: (m) => this.logger.warn?.(m) } }) : null;
     this._initRenderer();
     this.assets = new AssetManager({ renderer: this.renderer, logger: this.logger, onProgress: (p) => this.hud.progress(p) });
     this._registerFallbacks();
@@ -674,7 +674,7 @@ export class GameManager {
     if (this.session) return; this._celebrateGoals(this.daily.check(this.stats));
     for (const id of evaluateAchievements(this.stats, this.profile.data)) {
       if (!this.profile.unlockAchievement(id)) continue; this.runAchievements.push(id);
-      const a = achievementById(id); this.hud.toast(`${a.icon} ${t(`ach.${id}.t`)}!`, "gold", 2400); this.audio.play("lifeUp");
+      const a = achievementById(id); this.hud.toast(`${a.icon} ${id === "gyani" ? t("gyani.now") : `${t(`ach.${id}.t`)}!`}`, "gold", id === "gyani" ? 4200 : 2400); this.audio.play("lifeUp");
     }
   }
   /** what the banner says: the story, marked when it is a question that comes back */

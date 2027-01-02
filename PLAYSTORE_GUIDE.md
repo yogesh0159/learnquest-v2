@@ -1,4 +1,4 @@
-# LearnQuest on Google Play: step by step
+# GyanRun on Google Play: step by step
 
 What is ready in this project: a **Capacitor 8 Android app** (`mobile/android`) that targets **Android 16 / API 36** (Google Play's rule for new apps from 31 Aug 2026), builds on **GitHub's servers** (no Android Studio needed) and produces the **.aab** file Play wants.
 What only you can do: your Google Play developer account, the upload key secrets, the store forms (they are tied to your identity), and testing on real phones.
@@ -28,10 +28,10 @@ Also needed: same page -> **Variables** tab -> **New variable** `LQ_API_BASE` = 
 
 ## 3. Build the app
 GitHub -> **Actions** -> **Build Android app** -> **Run workflow** (about 8-12 minutes).
-When it is green, open the run and download **`LearnQuest-android`** at the bottom ("Artifacts"). Inside:
-* `LearnQuest-release.aab` -> this is what you upload to Google Play
-* `LearnQuest-release.apk` -> the same signed build as an APK, install it on a phone to try it
-* `LearnQuest-test.apk` -> debug build, also installable
+When it is green, open the run and download **`GyanRun-android`** at the bottom ("Artifacts"). Inside:
+* `GyanRun-release.aab` -> this is what you upload to Google Play
+* `GyanRun-release.apk` -> the same signed build as an APK, install it on a phone to try it
+* `GyanRun-test.apk` -> debug build, also installable
 * `CHECK.txt` -> proof printed by the build: package name `com.learnquest.junglerun`, **targetSdkVersion 36**
 
 The build **fails on purpose** if the app does not target API 36. Every run raises the version code by itself (Play needs a bigger number for every upload).
@@ -51,7 +51,7 @@ The build **fails on purpose** if the app does not target API 36. Every run rais
    * Data safety form: collects name, email, user id, app activity, child age/class; encrypted in transit; deletion supported with the link `https://YOUR-RAILWAY-DOMAIN/delete-account.html`; nothing shared (exact ticks are in `forms-answers.md`)
    * Government / news / health apps: No
 5. **Store listing**: texts in `mobile/store-listing/listing-en.md` (+ Hindi, Marathi), graphics in `mobile/store-listing/graphics/` (icon 512x512, feature graphic 1024x500, screenshots).
-6. **Testing -> Closed testing -> Create track -> Create new release** -> upload `LearnQuest-release.aab` -> add the 12+ testers (email list) -> send the opt-in link to them. Wait 14 days, then **Apply for production**.
+6. **Testing -> Closed testing -> Create track -> Create new release** -> upload `GyanRun-release.aab` -> add the 12+ testers (email list) -> send the opt-in link to them. Wait 14 days, then **Apply for production**.
 7. **Production -> Create release** -> upload the **same or newer** `.aab` -> send for review (usually 1-7 days; for kids apps it can be longer).
 
 ## 5. Updates later
@@ -59,7 +59,7 @@ Change the game -> push to GitHub -> **Run workflow** again -> upload the new `.
 
 ## 6. Things to know before you submit
 * **The package name `com.learnquest.junglerun` is permanent** once the app is created in Play. It is already in the code; change it now (in `mobile/capacitor.config.json`, `mobile/android/app/build.gradle`, the Java folder name and `test-platforms.mjs`) only if you want a different one.
-* **Name "LearnQuest":** a company with a similar name exists. If Google or that company objects, the listing can be suspended. Consider a more distinctive public name, for example "LearnQuest Jungle Run Kids" or a new brand.
+* **Name "GyanRun":** a company with a similar name exists. If Google or that company objects, the listing can be suspended. Consider a more distinctive public name, for example "GyanRun Kids" or a new brand.
 * **Accounts / server:** this build has parent accounts on your Railway server. Account deletion exists in the app (Parents -> Privacy and account) and on the web (`/delete-account.html`), as Google requires. Tell parents to use a **nickname** for the child, not the full name.
 * **Your email and name** (`chavansir12@gmail.com`, Yogesh Chavan) are written in the privacy page. The date at its top is 19 Oct 2026; update it if you change the policy.
 * **What was not tested here:** the live Railway deployment and MySQL (tested locally with the same server code on SQLite), the .aab build itself (this environment cannot download the Android SDK; GitHub does it), real phones and tablets, Play's review. The GitHub run's `CHECK.txt` and your own phone test are the proof.

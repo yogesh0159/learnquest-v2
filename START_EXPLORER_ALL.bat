@@ -1,12 +1,12 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title LearnQuest Explorer - FULL local app
+title GyanRun Explorer - FULL local app
 if "%EXPLORER_PORT%"=="" set EXPLORER_PORT=4000
 
 echo.
 echo ==============================================
-echo   LearnQuest EXPLORER - the whole app locally
+echo   GyanRun EXPLORER - the whole app locally
 echo   (login, parent dashboard, rewards, Maths
 echo    Kingdom, Jungle Run 3D, test tools)
 echo ==============================================
@@ -49,6 +49,6 @@ start "" powershell.exe -NoProfile -WindowStyle Hidden -Command "$u='http://127.
 node --disable-warning=ExperimentalWarning scripts/start-explorer.js
 
 echo.
-echo The LearnQuest server has stopped.
+echo The GyanRun server has stopped.
 pause
 endlocal

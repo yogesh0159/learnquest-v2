@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "engines": { "node": ">=22" },
-  "description": "LearnQuest Jungle Run - Android and iOS apps (Capacitor)",
+  "description": "GyanRun - Android and iOS apps (Capacitor)",
   "scripts": {
     "sync-web": "node scripts/sync-web.mjs",
     "sync": "npm run sync-web && cap sync",

@@ -1,7 +1,7 @@
 # Builds the Android app on GitHub's servers (they have the Android SDK; your PC does not need Android Studio).
-#   * LearnQuest-test.apk      -> install on any phone to try the app (always built)
-#   * LearnQuest-release.aab   -> the file you upload to Google Play Console (signed when the 4 secrets below exist)
-#   * LearnQuest-release.apk   -> the same signed build as an APK, for testing the real thing (only when signed)
+#   * GyanRun-test.apk      -> install on any phone to try the app (always built)
+#   * GyanRun-release.aab   -> the file you upload to Google Play Console (signed when the 4 secrets below exist)
+#   * GyanRun-release.apk   -> the same signed build as an APK, for testing the real thing (only when signed)
 #
 # One-time setup: Settings -> Secrets and variables -> Actions
 #   Secrets:   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
@@ -99,21 +99,21 @@ jobs:
       - name: Collect the files and check them
         run: |
           mkdir -p out
-          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk out/LearnQuest-test.apk
-          cp mobile/android/app/build/outputs/bundle/release/app-release.aab out/LearnQuest-release.aab
-          if [ "$SIGNED" = "yes" ]; then cp mobile/android/app/build/outputs/apk/release/app-release.apk out/LearnQuest-release.apk; fi
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk out/GyanRun-test.apk
+          cp mobile/android/app/build/outputs/bundle/release/app-release.aab out/GyanRun-release.aab
+          if [ "$SIGNED" = "yes" ]; then cp mobile/android/app/build/outputs/apk/release/app-release.apk out/GyanRun-release.apk; fi
           AAPT2="$(ls $ANDROID_HOME/build-tools/36.0.0/aapt2)"
-          APK=out/LearnQuest-test.apk
+          APK=out/GyanRun-test.apk
           "$AAPT2" dump badging "$APK" | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:" | tee out/CHECK.txt
           grep -q "targetSdkVersion:'36'" out/CHECK.txt || { echo "::error::The app must target Android 16 (API 36) for Google Play"; exit 1; }
           grep -q "name='com.learnquest.junglerun'" out/CHECK.txt || { echo "::error::Unexpected package name"; exit 1; }
           ls -la out | tee -a out/CHECK.txt
           if [ "$SIGNED" = "yes" ]; then
-            jarsigner -verify out/LearnQuest-release.aab | head -3 | tee -a out/CHECK.txt
+            jarsigner -verify out/GyanRun-release.aab | head -3 | tee -a out/CHECK.txt
           fi
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: LearnQuest-android
+          name: GyanRun-android
           path: out/
           retention-days: 30

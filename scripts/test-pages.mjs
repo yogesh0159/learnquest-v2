@@ -28,7 +28,12 @@ test(`every ${base}... file that a page or script refers to really exists in the
 test("no link in the site points to a page that is not in the site", () => {
   const bad = []; for (const f of files.filter((x) => /\.(html|js)$/.test(x))) { const s = fs.readFileSync(f, "utf8"); for (const m of s.matchAll(/href=["'](?!https?:|#|mailto:|javascript:)([^"']+?\.html)(?:[?#][^"']*)?["']/g)) { const u = m[1]; const target = u.startsWith("/") ? (u.startsWith(base) ? u.slice(base.length) : "\0" + u) : path.posix.join(path.posix.dirname(path.relative(dir, f).split(path.sep).join("/")), u); if (target.startsWith("\0") || !fs.existsSync(path.join(dir, target))) bad.push(path.relative(dir, f) + " -> " + u); } }
   const pageScripts = new Set(["jungle-local-preview.html", "offline.html", "index.html"]);
-  assert.deepEqual(bad.filter((x) => pageScripts.has(x.split(" ")[0])), []); });
+  assert.deepEqual(bad.filter((x) => pageScripts.has(x.split(" ")[0]) || x.startsWith("tips/")), []); });
+test("Real Life Hacks: every address in the sitemap is a page with its own title, description and the same address inside; robots.txt names the sitemap", () => {
+  const urls = [...fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]); const site = urls[0]; const seen = new Set(); assert.ok(urls.length >= 30 && site.startsWith("https://"));
+  for (const u of urls) { const p = u.slice(site.length); const f = path.join(dir, !p || p.endsWith("/") ? p + "index.html" : p); assert.ok(fs.existsSync(f), u); const s = fs.readFileSync(f, "utf8"); const title = s.match(/<title>([^<]+)</)[1]; assert.ok(!seen.has(title), title); seen.add(title);
+    if (p !== "privacy.html") { assert.ok(s.includes(`<link rel="canonical" href="${u}">`), "canonical " + u); assert.match(s, /<meta name="description" content="[^"]{60,170}"/, u); } }
+  assert.ok(fs.readFileSync(path.join(dir, "robots.txt"), "utf8").includes(`Sitemap: ${site}sitemap.xml`)); assert.ok(!fs.readFileSync(path.join(dir, "precache-manifest.json"), "utf8").includes("/tips/"), "players do not download the tip pages in advance"); });
 test("offline file list: every file exists, URLs start with the base, the shell is small, 15 models", () => { const pm = JSON.parse(fs.readFileSync(path.join(dir, "precache-manifest.json"), "utf8"));
   for (const e of [...pm.shell, ...pm.offlinePack]) { assert.ok(e.url.startsWith(base), e.url); assert.ok(e.url === base || exists(e.url), e.url); } assert.ok(pm.shellBytes < 6e6 && pm.offlinePack.length === 15); });
 test("the installable-app manifest lives under the base: id, start page and scope; icons exist", () => { const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.webmanifest"), "utf8")); for (const k of ["id", "start_url", "scope"]) assert.ok(m[k].startsWith(base), k + " " + m[k]); for (const i of m.icons) assert.ok(exists(i.src), i.src); assert.ok(!(m.shortcuts || []).some((s) => /parent/.test(s.url))); });
@@ -37,6 +42,6 @@ test("every page carries the script rules: no inline script without its fingerpr
     assert.ok(!/unsafe-inline|unsafe-eval'(?<!wasm-unsafe-eval')|https?:/.test(script), script); assert.ok(!/<[a-z][^>]*\son[a-z]+\s*=/i.test(s), path.basename(f) + ": inline handler");
     for (const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) if (!/\bsrc=/.test(m[1])) assert.ok(script.includes(crypto.createHash("sha256").update(m[2]).digest("base64")), path.basename(f)); }
   for (const f of text) assert.ok(!/fonts\.googleapis|cdn\.jsdelivr|unpkg\.com/.test(fs.readFileSync(f, "utf8")), path.basename(f) + ": other servers");
-  assert.ok(exists(base + "privacy.html") && exists(base + "assets/share/learnquest-share.jpg")); });
+  assert.ok(exists(base + "privacy.html") && exists(base + "assets/share/gyanrun-share.jpg")); });
 test("service worker and its registration use the base", () => { const sw = fs.readFileSync(path.join(dir, "sw.js"), "utf8"), pwa = fs.readFileSync(path.join(dir, "js/pwa.js"), "utf8"); assert.ok(sw.includes(base + "precache-manifest.json") && sw.includes(base + "offline.html") && sw.includes("/api/")); assert.ok(pwa.includes(`register("${base}sw.js")`)); });
 console.log(`\n${passed} tests passed (${files.length} files)`);

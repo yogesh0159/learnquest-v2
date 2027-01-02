@@ -1,4 +1,4 @@
-/* LearnQuest service worker: installable app + offline play.
+/* GyanRun service worker: installable app + offline play.
  *  - shell (pages, scripts, styles, three.js, wasm, icons) is cached when the app is first opened   -> cache  lq-shell-<version>
  *  - 3D models are cached the first time they are used (or all at once from Settings)             -> cache  lq-assets-<assetsVersion>
  *  - /api/* is NEVER cached (accounts, progress and answers always come from the server)

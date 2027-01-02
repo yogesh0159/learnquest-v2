@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://yogesh0159.github.io/learnquest-v2/sitemap.xml

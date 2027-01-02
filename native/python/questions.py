@@ -1,4 +1,4 @@
-"""LearnQuest question engine, Python port of frontend/js/game/jungle-run (rng.js, question-banks.js, question-generator.js, question-service.js).
+"""GyanRun question engine, Python port of frontend/js/game/jungle-run (rng.js, question-banks.js, question-generator.js, question-service.js).
 
 Stateless and reproducible: the same (seed, index, subject, level) gives exactly the question the JavaScript game gives, so the server can
 re-create a question from four numbers and check an answer without trusting the browser.  Proven identical by test_golden.py

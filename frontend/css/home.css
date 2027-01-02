@@ -1,4 +1,4 @@
-/* LearnQuest premium home page: glass UI over a live 3D jungle (or an illustration on light devices). */
+/* GyanRun premium home page: glass UI over a live 3D jungle (or an illustration on light devices). */
 :root { --h-green:#2fbf6a; --h-deep:#103a26; --h-gold:#ffc83a; --h-ink:#12331f; }
 html { scroll-behavior:smooth; scroll-padding-top:76px; }
 body.home { margin:0; background:#fff8e1; color:var(--h-ink); overflow-x:hidden; }

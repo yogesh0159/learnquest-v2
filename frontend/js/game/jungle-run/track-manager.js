@@ -28,7 +28,7 @@ export class EndlessTrackManager {
   reservedNear(index) { return this.reserved.has(index - 1) || this.reserved.has(index) || this.reserved.has(index + 1); }
 
   init() {
-    this.logger.info?.("[LearnQuest] Building endless road segments...");
+    this.logger.info?.("[GyanRun] Building endless road segments...");
     for (let i = 0; i < this.count; i++) {
       const group = new THREE.Group(); group.name = `Segment_${i}`;
       const path = this.assets.instantiate("path"); path.name = "PathTile";
@@ -58,7 +58,7 @@ export class EndlessTrackManager {
     const half = Math.min(edge(-1), edge(1));
     const need = Math.max(...LANES.map(Math.abs)) + PLAYER.halfWidth;
     const result = { halfWidth: +half.toFixed(2), neededHalfWidth: +need.toFixed(2), lanesFit: half >= need };
-    (result.lanesFit ? this.logger.info : this.logger.warn)?.call(this.logger, `[LearnQuest] Road walkable half-width ${result.halfWidth} m, lanes need ${result.neededHalfWidth} m -> ${result.lanesFit ? "all 3 lanes are on the road" : "LANES DO NOT FIT, widen ROAD_WIDTH"}`);
+    (result.lanesFit ? this.logger.info : this.logger.warn)?.call(this.logger, `[GyanRun] Road walkable half-width ${result.halfWidth} m, lanes need ${result.neededHalfWidth} m -> ${result.lanesFit ? "all 3 lanes are on the road" : "LANES DO NOT FIT, widen ROAD_WIDTH"}`);
     return result;
   }
 

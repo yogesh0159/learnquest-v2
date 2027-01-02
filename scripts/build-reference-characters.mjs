@@ -13,7 +13,7 @@ for(const gender of ['boy','girl']){
  const model=buildReferenceExplorer({gender});
  const animations=createReferenceClips(model);
  model.userData.animationType='articulated-node-rig';
- model.userData.source='Original geometry inspired by supplied LearnQuest character references';
+ model.userData.source='Original geometry inspired by supplied GyanRun character references';
  const binary=await new GLTFExporter().parseAsync(model,{binary:true,animations,onlyVisible:true});
  await writeFile(new URL(`${gender}-explorer.glb`,folder),Buffer.from(binary));
  console.log(`${gender}: ${binary.byteLength} bytes; ${animations.length} animation clips`);

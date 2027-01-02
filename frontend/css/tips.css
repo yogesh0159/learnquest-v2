@@ -1,0 +1,21 @@
+/* "Real Life Hacks" pages: easy to read on a small phone, in three languages. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 18px/1.6 "Mukta", system-ui, "Segoe UI", sans-serif; color: #17321f; background: #fffbe9; }
+a { color: #0d6b36; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 18px; background: #1b4332; }
+.brand { font: 800 24px/1 "Baloo 2", "Mukta", sans-serif; color: #ffd23f; text-decoration: none; }
+.langs { display: flex; gap: 6px; } .langs a { color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 16px; } .langs a[aria-current] { background: #fff; color: #1b4332; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 18px 10px; }
+h1, h2 { font-family: "Baloo 2", "Mukta", sans-serif; line-height: 1.25; } h1 { font-size: clamp(28px, 6vw, 40px); margin: 8px 0; color: #1b4332; } h2 { font-size: 22px; margin: 0 0 4px; }
+.crumb { margin: 0; font-weight: 700; } .lead { font-size: 20px; margin: 0 0 22px; }
+article { background: #fff; border: 1px solid #d9e8d0; border-radius: 16px; padding: 16px 18px; margin: 0 0 14px; } article p { margin: 4px 0; } .a { font-weight: 700; color: #0d6b36; font-size: 20px; }
+button, .btn { font: 700 17px/1.2 "Mukta", system-ui, sans-serif; cursor: pointer; min-height: 44px; border-radius: 999px; }
+.share { margin-top: 8px; padding: 8px 18px; background: #eef6e8; color: #0d6b36; border: 1px solid #b9d8ab; } .share[hidden] { display: none; }
+.btn { display: inline-flex; align-items: center; padding: 12px 26px; background: #ffd23f; color: #3b2a12; text-decoration: none; }
+.note { background: #fff3c4; border: 1px solid #e5c95a; border-radius: 12px; padding: 12px 16px; font-size: 16px; } .more { margin-top: 30px; }
+.topics { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.topics a { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; height: 100%; padding: 12px 16px; background: #fff; border: 1px solid #d9e8d0; border-radius: 14px; color: #17321f; text-decoration: none; line-height: 1.3; } .topics a:hover { border-color: #2fbf6a; }
+.ic { font-size: 28px; grid-row: 1 / 3; } .topics small { color: #47604f; font-size: 15px; }
+.play { margin: 30px 0 10px; padding: 20px; border-radius: 18px; background: #1b4332; color: #fff; } .play h2 { color: #ffd23f; font-size: 28px; } .play p { margin: 0 0 14px; }
+footer { max-width: 760px; margin: 0 auto; padding: 10px 18px 40px; font-size: 16px; color: #47604f; } footer p { margin: 4px 0; }
+:focus-visible { outline: 3px solid #f2a93b; outline-offset: 2px; }

@@ -81,7 +81,7 @@ server.on("error", (err) => {
   process.exit(1);
 });
 server.listen(port, "127.0.0.1", () => {
-  console.log(`\n LearnQuest Jungle Run - local 3D build (Node ${process.versions.node})`);
+  console.log(`\n GyanRun - local 3D build (Node ${process.versions.node})`);
   console.log(`   http://127.0.0.1:${port}/jungle-local-preview.html`);
   console.log(`   Local-only server: no database, login, API, Railway or GitHub required.`);
   console.log(`   Keep this window open while playing. Press Ctrl+C to stop.\n`);

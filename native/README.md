@@ -1,4 +1,4 @@
-# LearnQuest native / multi-language core
+# GyanRun native / multi-language core
 
 The game is a **browser game**: JavaScript + WebGL (three.js). In a browser only JavaScript and WebAssembly run, so:
 

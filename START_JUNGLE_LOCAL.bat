@@ -1,12 +1,12 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title LearnQuest Jungle Run - Local Server
+title GyanRun - Local Server
 if "%JUNGLE_PORT%"=="" set JUNGLE_PORT=5177
 
 echo.
 echo ==============================================
-echo   LearnQuest Jungle Run 3D - local build
+echo   GyanRun - local build
 echo   Target: Node.js 24
 echo ==============================================
 echo.

@@ -196,7 +196,7 @@ async function start() {
   await seedDatabase();
 
   server = app.listen(PORT, process.env.HOST || "0.0.0.0", () => {
-    logger.info(`🌳 LearnQuest running on port ${PORT}`);
+    logger.info(`🌳 GyanRun running on port ${PORT}`);
     logger.info(`🎮 Frontend: /  |  API health: /api/health`);
   });
   // Slow or endless requests must not keep connections busy.
@@ -219,6 +219,6 @@ process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
 start().catch((err) => {
-  logger.error({ err: err.message, stack: err.stack }, "LearnQuest failed to start");
+  logger.error({ err: err.message, stack: err.stack }, "GyanRun failed to start");
   process.exit(1);
 });

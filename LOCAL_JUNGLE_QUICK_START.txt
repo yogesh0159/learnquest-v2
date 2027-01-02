@@ -1,8 +1,8 @@
 TEST EVERYTHING: double-click START_EXPLORER_ALL.bat  ->  Explorer Hub opens (see EXPLORER_GUIDE.md)
-LearnQuest Jungle Run 3D - local quick start (Windows, Node.js 24)
+GyanRun - local quick start (Windows, Node.js 24)
 
 1. Extract the ZIP anywhere.
-2. Open  LearnQuest_Jungle_Local_Node24_WindowsFix_v3\learnquest
+2. Open  GyanRun_Jungle_Local_Node24_WindowsFix_v3\learnquest
 3. Double-click  START_JUNGLE_LOCAL.bat
    - checks Node (24 or newer), installs Three.js only if it is missing
    - starts the local server and opens http://127.0.0.1:5177/jungle-local-preview.html

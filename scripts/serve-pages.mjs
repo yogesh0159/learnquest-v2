@@ -1,5 +1,5 @@
 // Serves a built site the way GitHub Pages does: only under its base path, 404 elsewhere, Pages-like headers (10 minute cache, no custom headers).
-//   node scripts/serve-pages.mjs site /LearnQuest/ 8080     then open http://127.0.0.1:8080/LearnQuest/
+//   node scripts/serve-pages.mjs site /GyanRun/ 8080     then open http://127.0.0.1:8080/GyanRun/
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";

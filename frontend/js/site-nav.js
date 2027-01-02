@@ -1,4 +1,4 @@
-/* LearnQuest site navigation: one slim bar at the top of every page (Home, Play, Parents, Kids) so no page is a dead end.
+/* GyanRun site navigation: one slim bar at the top of every page (Home, Play, Parents, Kids) so no page is a dead end.
  * Pages that already carry their own navigation (the home page, the game) do not load this file. */
 (function () {
   var FAMILY = true;                                    // the free web page has no accounts: its build switches this off
@@ -12,7 +12,7 @@
     ".sitenav a{padding:5px 14px;border-radius:999px;color:#103a26;text-decoration:none;font-weight:700;font-size:14px;border:2px solid transparent}.sitenav a:hover{background:rgba(47,191,106,.16)}.sitenav a.on{background:#2fbf6a;color:#fff}body.has-sitenav{padding-top:46px}" +
     "@media (max-width:480px){.sitenav{flex-wrap:nowrap;gap:2px;padding:6px 4px;justify-content:space-around}.sitenav a{padding:5px 8px;font-size:13px;white-space:nowrap}}";
   document.head.appendChild(css);
-  var nav = document.createElement("nav"); nav.className = "sitenav"; nav.setAttribute("aria-label", "LearnQuest");
+  var nav = document.createElement("nav"); nav.className = "sitenav"; nav.setAttribute("aria-label", "GyanRun");
   items.forEach(function (it) { var a = document.createElement("a"); a.href = it[0]; a.textContent = it[1]; if (it[0] === here || (here === "" && it[0] === "index.html")) a.className = "on"; nav.appendChild(a); });
   function mount() { document.body.classList.add("has-sitenav"); document.body.insertBefore(nav, document.body.firstChild); }
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);

@@ -1,4 +1,4 @@
-/* LearnQuest app shell helper (classic script): registers the service worker, offers "Install app", reports offline status and updates.
+/* GyanRun app shell helper (classic script): registers the service worker, offers "Install app", reports offline status and updates.
  * window.LQ_PWA = { supported, registered, controlled, updateReady, canInstall, installed, iosHint,
  *                   install(), applyUpdate(), offlineStatus(), downloadOffline(onProgress), on(fn) }                                   */
 (function () {

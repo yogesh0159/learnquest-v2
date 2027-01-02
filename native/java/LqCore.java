@@ -2,7 +2,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * LearnQuest engine core, Java port (for Android / desktop / backend reuse).
+ * GyanRun engine core, Java port (for Android / desktop / backend reuse).
  * Same pure logic as frontend/js/game/jungle-run (native-reference.js, device-profile.js, adaptive-resolution.js).
  * GoldenTest proves every result is identical to the JavaScript reference (float32 buffers are float[], math is done in double).
  */

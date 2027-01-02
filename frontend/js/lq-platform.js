@@ -1,5 +1,5 @@
 /*
- * LearnQuest platform layer (classic script, also loadable from Node for tests).
+ * GyanRun platform layer (classic script, also loadable from Node for tests).
  * Tells every page where it runs - browser, installed web app (PWA), Android / iOS app (Capacitor) or desktop app (Electron) - and on which
  * operating system, and resolves the server address the app talks to.
  *
