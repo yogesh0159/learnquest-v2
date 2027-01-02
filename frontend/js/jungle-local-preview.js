@@ -9,6 +9,7 @@ import { CardsUi } from "./game/jungle-run/fact-cards.js";
 import { FamilyUi } from "./game/jungle-run/family-ui.js";
 import { challengeCode } from "./game/jungle-run/family-match.js";
 import { signedInChild } from "./game/jungle-run/progress-sync.js";
+import { takeOverProgress } from "./game/jungle-run/score-move.js";
 import { buildReport } from "./game/jungle-run/report.js";
 import { i18n, t, LANGS } from "./game/jungle-run/i18n.js";
 
@@ -24,6 +25,7 @@ window.addEventListener("unhandledrejection", (e) => console.error(`${TAG} Unhan
 
 async function main() {
   if (!document.createElement("canvas").getContext("webgl2")) { showFatal("This browser does not support WebGL 2. Please use a recent Chrome, Edge or Firefox."); return; }
+  takeOverProgress();                                       // from the old address of the website (before the game reads the saved progress)
   const game = new GameManager({ canvas: $("scene") });
   window.LQ_JUNGLE = game;
   try { await game.boot(); } catch (error) { showFatal(`${error.message}\nCheck that the local server is running and the asset files exist.`); return; }

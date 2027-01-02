@@ -50,4 +50,4 @@ jobs:
         run: npm run pwa:check
 
       - name: Website build with its script rules (npm run pages:build, pages:test)
-        run: npm run pages:build && npm run pages:test
+        run: npm run pages:build && npm run pages:test && npm run cloudflare:build

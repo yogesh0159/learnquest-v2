@@ -1,7 +1,7 @@
 {
- "version": "a21e0f04c4ac",
+ "version": "18099141ae30",
  "assetsVersion": "e39952a84472",
- "shellBytes": 3599697,
+ "shellBytes": 3602378,
  "packBytes": 26807796,
  "shell": [
   {
@@ -430,6 +430,11 @@
    "bytes": 2608
   },
   {
+   "url": "/js/game/jungle-run/score-move.js",
+   "hash": "b823e30e5a03",
+   "bytes": 2471
+  },
+  {
    "url": "/js/game/jungle-run/sound-recipes.js",
    "hash": "030cb8a6a1b2",
    "bytes": 9604
@@ -521,8 +526,8 @@
   },
   {
    "url": "/js/jungle-local-preview.js",
-   "hash": "174e34608d3a",
-   "bytes": 27739
+   "hash": "b0ec2e644358",
+   "bytes": 27949
   },
   {
    "url": "/js/jungle-runner.js",
