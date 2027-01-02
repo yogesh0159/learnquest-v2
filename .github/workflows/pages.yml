@@ -32,8 +32,7 @@ jobs:
         run: node scripts/build-pwa.mjs
       - name: Build the site
         run: |
-          REPO="${GITHUB_REPOSITORY#*/}"
-          if [[ "$REPO" == *.github.io ]]; then BASE="/"; else BASE="/$REPO/"; fi
+          BASE="$(node --input-type=module -e 'import { SITE } from "./scripts/site.mjs"; console.log(new URL(SITE).pathname)')"   # "/" for an own domain, "/REPO-NAME/" on github.io
           echo "BASE=$BASE" >> "$GITHUB_ENV"
           node scripts/build-pages.mjs --base "$BASE" --out site
       - name: Check the site (paths, files, offline list)

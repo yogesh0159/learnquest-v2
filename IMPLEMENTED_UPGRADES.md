@@ -167,5 +167,5 @@ Overview and checklist: `SECURITY.md`. Attack tests: `backend/test/security.test
 - The game is called **GyanRun** (Hindi/Marathi: ज्ञानरन). Before: LearnQuest Jungle Run. Unchanged on purpose: the repository and web address (`learnquest-v2`), the storage keys (`learnquest.*`, so saved scores stay), the Android / desktop package name (`com.learnquest.junglerun`) and the database.
 - The coach who runs behind the player is **Gyani**. 50 right answers in all runs together give the player the title "Gyani".
 - **Real Life Hacks**: `frontend/tips/<en|hi|mr>/`, 8 topics in 3 languages, built from the questions of the game (`npm run tips:build`, texts in `scripts/tips-content.mjs`), with share buttons, `sitemap.xml` and `robots.txt`.
-- The address for search engines stands in `scripts/site.mjs`. New domain: change that line and the addresses in `index.html` and `jungle-local-preview.html`, then `npm run tips:build && npm run pwa:build`; `npm run tips:check` finds what was forgotten.
+- The address of the website stands in `scripts/site.mjs`. New domain: `node scripts/set-domain.mjs https://new-address/`, then `npm run tips:build && npm run pwa:build`; `npm run tips:check` finds what was forgotten.
 - New Play Store texts and pictures in `mobile/store-listing/`.
