@@ -191,8 +191,8 @@ try {
   assert(profileSetup.includes('id="createProfileBtn"') && profileSetup.includes('submitBtn.disabled = true'), 'Child profile form prevents duplicate submissions');
   assert(profileSetup.includes('human_boy_v1') || profileSetup.includes('character-presets.js'), 'Profile setup supports RealWorld explorer selection');
 
-  console.log(`✅ LearnQuest validation passed (${ok.length} checks).`);
+  console.log(`✅ GyanRun validation passed (${ok.length} checks).`);
 } catch (error) {
-  console.error('❌ LearnQuest validation failed:', error.message);
+  console.error('❌ GyanRun validation failed:', error.message);
   process.exit(1);
 }

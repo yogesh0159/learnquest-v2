@@ -18,10 +18,10 @@ export async function loadNativeCore({ url = "/wasm/lq_core.wasm", logger = cons
       seedRng: x.rng_seed, exports: x, bytes: bytes.byteLength,
     };
     const problem = selfTest(core);
-    if (problem) { logger.warn?.(`[LearnQuest] Native core disabled: self-test failed (${problem}); using the JavaScript reference`); return null; }
-    logger.info?.(`[LearnQuest] Native core (C/C++ WebAssembly, ${bytes.byteLength} bytes) active: self-test passed`);
+    if (problem) { logger.warn?.(`[GyanRun] Native core disabled: self-test failed (${problem}); using the JavaScript reference`); return null; }
+    logger.info?.(`[GyanRun] Native core (C/C++ WebAssembly, ${bytes.byteLength} bytes) active: self-test passed`);
     return core;
-  } catch (e) { logger.info?.(`[LearnQuest] Native core not used (${e.message}); using the JavaScript reference`); return null; }
+  } catch (e) { logger.info?.(`[GyanRun] Native core not used (${e.message}); using the JavaScript reference`); return null; }
 }
 
 /** Run the same small scenarios through WebAssembly and the JS reference; returns "" when identical. */

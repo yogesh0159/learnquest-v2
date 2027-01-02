@@ -24,7 +24,7 @@ const rel = (p, r) => path.relative(r, p).split(path.sep).join("/");
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 const copyDir = (from, to) => { for (const e of fs.readdirSync(from, { withFileTypes: true })) { const a = path.join(from, e.name), b = path.join(to, e.name), r = rel(a, fe);
   if (SKIP_DIRS.some((d) => r === d || r.startsWith(d + "/")) || SKIP_FILES.has(r)) continue;
-  if (e.isDirectory()) { fs.mkdirSync(b, { recursive: true }); copyDir(a, b); } else if (!r.includes("/") && !PAGES.includes(r) && !["manifest.webmanifest", "sw.js", "index.html"].includes(r)) continue; else fs.copyFileSync(a, b); } };
+  if (e.isDirectory()) { fs.mkdirSync(b, { recursive: true }); copyDir(a, b); } else if (!r.includes("/") && !PAGES.includes(r) && !["manifest.webmanifest", "sw.js", "index.html", "sitemap.xml", "robots.txt"].includes(r)) continue; else fs.copyFileSync(a, b); } };
 copyDir(fe, out);
 // three.js: exactly the files the game imports (listed by the app's own offline manifest)
 const pm = JSON.parse(fs.readFileSync(path.join(fe, "precache-manifest.json"), "utf8")); const three = path.join(root, "node_modules", "three");
@@ -68,7 +68,7 @@ else { const mm = JSON.parse(fs.readFileSync(mf, "utf8")); fs.writeFileSync(mf, 
 // GitHub Pages cannot send security headers, so every page carries the same script rules as the server inside the page (backend/utils/csp.js).
 // Done last: the fingerprints must belong to the final text of the inline scripts.
 { const { inlineScriptHashes, policy, toText } = createRequire(import.meta.url)("../backend/utils/csp.js");
-  for (const page of fs.readdirSync(out).filter((p) => p.endsWith(".html"))) { const f = path.join(out, page); const s = fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"); const { frameAncestors, ...rules } = policy({ hashes: inlineScriptHashes(s) });      // frame-ancestors is not possible inside a page
+  for (const page of walk(out).map((p) => rel(p, out)).filter((p) => p.endsWith(".html"))) { const f = path.join(out, page); const s = fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"); const { frameAncestors, ...rules } = policy({ hashes: inlineScriptHashes(s) });      // frame-ancestors is not possible inside a page
     if (!/<meta charset=[^>]*>/i.test(s)) throw new Error(`${page}: no <meta charset>`);
     fs.writeFileSync(f, s.replace(/<meta charset=[^>]*>/i, (m) => `${m}\n<meta http-equiv="Content-Security-Policy" content="${toText(rules)}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`)); } }
 
@@ -77,7 +77,7 @@ fs.writeFileSync(path.join(out, ".nojekyll"), "");
 
 // offline file list for this site (small files = shell, 3D models = offline pack), URLs include the base
 const shell = [], pack = []; const entry = (f) => { const b = fs.readFileSync(f); return { url: base + rel(f, out), hash: sha(b), bytes: b.length }; };
-for (const f of walk(out).sort()) { const r = rel(f, out); if (r === "precache-manifest.json" || r === "sw.js" || r === ".nojekyll" || r === "assets/icons/icon-1024.png") continue;
+for (const f of walk(out).sort()) { const r = rel(f, out); if (r === "precache-manifest.json" || r === "sw.js" || r === ".nojekyll" || r === "sitemap.xml" || r === "robots.txt" || r.startsWith("tips/") || r === "assets/icons/icon-1024.png") continue;
   if (r.startsWith("assets/jungle/runtime/") && r.endsWith(".glb")) pack.push(entry(f)); else if (r.startsWith("assets/") && !r.startsWith("assets/icons/")) continue; else shell.push(entry(f)); }
 shell.push({ ...entry(path.join(out, "index.html")), url: base });
 const manifest = { version: sha(shell.map((e) => e.url + e.hash).join("|")), assetsVersion: sha(pack.map((e) => e.url + e.hash).join("|")), shellBytes: shell.reduce((s, e) => s + e.bytes, 0), packBytes: pack.reduce((s, e) => s + e.bytes, 0), shell, offlinePack: pack };

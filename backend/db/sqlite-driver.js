@@ -2,7 +2,7 @@
  * Native-module-free SQLite driver for local use.
  *
  * `better-sqlite3` needs node-gyp / a compiler on Windows. Node 22.5+/24 ships SQLite built in (`node:sqlite`),
- * so this thin adapter gives the rest of LearnQuest the same tiny surface it already uses from better-sqlite3:
+ * so this thin adapter gives the rest of GyanRun the same tiny surface it already uses from better-sqlite3:
  *   new Database(path), .pragma(str), .exec(sql), .prepare(sql).all/get/run(...params), .close()
  * db/index.js uses better-sqlite3 when it is installed and falls back to this driver otherwise (production on
  * Railway uses MySQL and is not affected).

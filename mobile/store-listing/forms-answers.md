@@ -17,7 +17,7 @@ I (the assistant) cannot submit these forms for you and cannot promise how Googl
 | App access | **"All or some functionality is restricted"** (accounts). Give reviewers a ready test parent account: create one yourself (email + password + one child profile with PIN) and type the steps: "Open app, play 3 free runs, tap Parents, log in with ..., child PIN ...". Without this Google rejects the app. |
 | Ads | **No, my app does not contain ads** |
 | Content rating (IARC) | Category: *Reference, news or educational* (or *Game*). Violence: none. Blood: none. Sexual content: none. Language: none. Controlled substances: none. Gambling: none. Users can interact / share location / purchase: **No**. Fear: the cartoon teacher who "catches" the runner is friendly and asks a question; answer honestly if asked about scary or threatening content. |
-| Target audience | Age groups **6-8** and **9-12** (the game is for Grades 1-3). Do not tick "5 and under" (too young for the reading). Selecting children means the **Families Policy** applies. |
+| Target audience | The game is for 4 to 60+: tick **5 and under, 6-8, 9-12, 13-15, 16-17, 18 and over**, the same ages as in the store text. Selecting children means the **Families Policy** applies. |
 | Appeals to children | Yes |
 | News app | No |
 | Government app | No |
@@ -37,7 +37,7 @@ Shared with third parties: **No** for everything (Railway only hosts it, as a se
 
 ## Families Policy: what the app does (facts to rely on)
 * No ads, no ad SDKs, no analytics SDKs, no social features, no external links in the game, no in-app purchases.
-* Permissions: INTERNET (to reach the LearnQuest server for sign-in and progress), VIBRATE (feedback on a hit), WAKE_LOCK (screen stays on during a run). No camera, microphone, location, contacts, storage, phone or advertising-ID permission.
+* Permissions: INTERNET (to reach the GyanRun server for sign-in and progress), VIBRATE (feedback on a hit), WAKE_LOCK (screen stays on during a run). No camera, microphone, location, contacts, storage, phone or advertising-ID permission.
 * A parent creates the account (name, email, password); the child profile has a name or nickname, age, class, language, avatar and PIN. Without an account (first 3 free runs) everything stays on the device. We recommend a nickname for the child.
 * Text-to-speech reading of questions uses the phone's own speech engine.
 * The app talks only to your own server and does not request any third-party website while playing (Google Fonts and CDN fallbacks are removed from the app copy by `mobile/scripts/sync-web.mjs`).

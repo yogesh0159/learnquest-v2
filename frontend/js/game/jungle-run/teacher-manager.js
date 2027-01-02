@@ -45,7 +45,7 @@ export class TeacherManager {
         this.anim = new AnimationController(model, clips, { logger: g.logger, name: "teacher" });
         this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), g.blob.material); this.blob.rotation.x = -Math.PI / 2; this.blob.position.y = 0.03; this.blob.renderOrder = 2; this.blob.visible = false; g.scene.add(this.blob);
         g.log?.("Teacher loaded (Boy model + cap, glasses, book)");
-      } catch (e) { g.logger.warn?.("[LearnQuest] teacher model unavailable:", e.message); } finally { this.loading = null; }
+      } catch (e) { g.logger.warn?.("[GyanRun] teacher model unavailable:", e.message); } finally { this.loading = null; }
     })();
     return this.loading;
   }

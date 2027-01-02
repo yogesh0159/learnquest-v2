@@ -6,9 +6,9 @@
 <link rel="manifest" href="/manifest.webmanifest" />
 <meta name="theme-color" content="#2fbf6a" />
 <meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="LearnQuest" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="GyanRun" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" /><link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" />
-<title>Parent Dashboard — LearnQuest</title>
+<title>Parent Dashboard — GyanRun</title>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/components.css">
@@ -38,7 +38,7 @@
 <body>
   <div class="screen">
     <header class="topbar">
-      <div class="brand"><span class="leaf-badge">🌿</span><span data-i18n="app_name">LearnQuest</span></div>
+      <div class="brand"><span class="leaf-badge">🌿</span><span data-i18n="app_name">GyanRun</span></div>
       <div style="display:flex; gap:10px; align-items:center;">
         <div class="lang-switch">
           <button data-lang="en">EN</button>
@@ -74,7 +74,7 @@
         </div>
 
         <div class="card mt-24" id="jungleRunCard">
-          <h3>🏃 Jungle Run</h3>
+          <h3>🏃 GyanRun</h3>
           <div id="jungleSummary" class="stat-grid"></div>
           <div id="jungleSubjects" class="mt-16"></div>
         </div>
@@ -237,7 +237,7 @@
     const focus = plan.focusTopics || [];
     const strong = plan.strongSubjects || [];
     let html = `<div class="plan-callout"><b>Recommended routine:</b> ${plan.dailyPracticeMinutes || 10} focused minutes per day. `;
-    if (!plan.hasEnoughData) html += `Complete a few more learning gates so LearnQuest can personalise recommendations with better evidence.`;
+    if (!plan.hasEnoughData) html += `Complete a few more learning gates so GyanRun can personalise recommendations with better evidence.`;
     else if (focus.length) html += `Prioritise the focus topics below before increasing game difficulty.`;
     else html += `No major weak topic is visible in the current data. Keep practice varied and consistent.`;
     html += `</div>`;
@@ -405,7 +405,7 @@
   $("pwForm").addEventListener("submit", secure(async function () { var r = await api.changePassword($("pwOld").value, $("pwNew").value); saveSession(r.token, "parent"); $("pwForm").reset(); say(t("sec_pw_done")); }));
   $("outAllBtn").addEventListener("click", secure(async function () { await api.logoutAll(); clearSession(); window.location.href = "parent.html"; }));
   $("exportBtn").addEventListener("click", secure(async function () {
-    var data = await api.exportData(); var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "learnquest-my-data.json"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say(t("sec_data_done"));
+    var data = await api.exportData(); var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "gyanrun-my-data.json"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say(t("sec_data_done"));
   }));
   $("delAccountForm").addEventListener("submit", async function (e) {
     e.preventDefault(); var err = $("delAccountError"); err.classList.add("hidden");

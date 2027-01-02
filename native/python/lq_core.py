@@ -1,4 +1,4 @@
-"""LearnQuest engine core, Python port.
+"""GyanRun engine core, Python port.
 
 A faithful port of the pure logic in frontend/js/game/jungle-run (native-reference.js, device-profile.js, adaptive-resolution.js):
 particle kernels, collision rules, device analysis, render-size budgets and the quality calibration.  The browser game runs

@@ -1,7 +1,7 @@
 {
   "id": "/jungle-local-preview.html",
-  "name": "LearnQuest Jungle Run",
-  "short_name": "LearnQuest",
+  "name": "GyanRun",
+  "short_name": "GyanRun",
   "description": "Run through the jungle, collect coins and answer questions. Works on phones, tablets, laptops and offline.",
   "start_url": "/jungle-local-preview.html?source=app",
   "scope": "/",
@@ -19,7 +19,7 @@
     { "src": "/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Play Jungle Run", "short_name": "Play", "url": "/jungle-local-preview.html?source=shortcut", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Play GyanRun", "short_name": "Play", "url": "/jungle-local-preview.html?source=shortcut", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Parent dashboard", "short_name": "Parents", "url": "/parent.html?source=shortcut", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

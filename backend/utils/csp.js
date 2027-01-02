@@ -1,4 +1,4 @@
-// Content-Security-Policy: the browser runs only scripts that belong to LearnQuest.
+// Content-Security-Policy: the browser runs only scripts that belong to GyanRun.
 // The pages contain small inline scripts; instead of allowing every inline script ('unsafe-inline'), exactly these are allowed by their
 // SHA-256 fingerprint, read from the HTML files when the server starts (and by scripts/build-pages.mjs for the static website).
 const crypto = require("crypto");

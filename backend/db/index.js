@@ -133,7 +133,7 @@ async function init() {
     } finally { await setup.end(); }
 
     // CREATE TABLE IF NOT EXISTS does not alter columns on an existing Railway
-    // database. Older LearnQuest releases used VARCHAR(16) for children.pin,
+    // database. Older GyanRun releases used VARCHAR(16) for children.pin,
     // while current releases store bcrypt hashes (~60 chars). Widen it
     // automatically on every startup (idempotent) so new child creation and
     // legacy PIN upgrades never fail with "Data too long for column 'pin'".
@@ -142,7 +142,7 @@ async function init() {
     await ensureMysqlAccountColumns(mysqlPool);
 
     dialect = "mysql";
-    console.log("🗄️ LearnQuest database: MySQL");
+    console.log("🗄️ GyanRun database: MySQL");
     console.log("✅ Database schema compatibility upgrades applied");
   } else {
     // On a host such as Railway the app's own disk is wiped at every deploy: a SQLite file there would silently lose every
@@ -176,7 +176,7 @@ async function init() {
     }
     ensureSqliteAccounts(sqliteDb);
     dialect = "sqlite";
-    console.log(`🗄️ LearnQuest database: SQLite (${dbPath})`);
+    console.log(`🗄️ GyanRun database: SQLite (${dbPath})`);
     console.warn("⚠️ MySQL variables were not found. SQLite fallback is active. For Railway production, add MYSQL_URL or MYSQLHOST/MYSQLPORT/MYSQLUSER/MYSQLPASSWORD/MYSQLDATABASE to the app service.");
   }
 

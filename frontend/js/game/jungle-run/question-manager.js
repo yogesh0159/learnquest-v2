@@ -150,7 +150,7 @@ export class QuestionManager {
     this.lastText = this.question.text; this.texts.add(this.lastText); if (this.texts.size > 12) this.texts.delete(this.texts.values().next().value);       // no question twice within a dozen boards
     this.question.options.forEach((o, i) => this._drawPad(i, o.label));
     this.draw(); this.group.visible = true; this.feedback = null; this.announced = false;
-    this.logger.info?.(`[LearnQuest] Question zone on segment ${seg.index} (${subject}): ${this.question.text}  options ${this.question.options.map((o) => o.label).join(" / ")}`);
+    this.logger.info?.(`[GyanRun] Question zone on segment ${seg.index} (${subject}): ${this.question.text}  options ${this.question.options.map((o) => o.label).join(" / ")}`);
     this._schedule(seg.index);
   }
 
@@ -205,7 +205,7 @@ export class QuestionManager {
     const result = { correct, laneIndex: lane, correctIndex: q.correctIndex, question: q, explanation: q.explanation, subject: q.subject, chosenLabel: q.options[lane].label, correctLabel: q.options[q.correctIndex].label };
     this.feedback = result; this.draw(result);
     q.options.forEach((o, i) => this._drawPad(i, o.label, i === q.correctIndex ? "right" : i === lane ? "wrong" : "idle"));
-    this.logger.info?.(`[LearnQuest] Answer lane ${lane} (${q.options[lane].label}) is ${correct ? "CORRECT" : "WRONG"} for ${q.text}`);
+    this.logger.info?.(`[GyanRun] Answer lane ${lane} (${q.options[lane].label}) is ${correct ? "CORRECT" : "WRONG"} for ${q.text}`);
     this._emit("answer", result);
   }
 

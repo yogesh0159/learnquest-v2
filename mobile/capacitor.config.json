@@ -1,6 +1,6 @@
 {
   "appId": "com.learnquest.junglerun",
-  "appName": "LearnQuest",
+  "appName": "GyanRun",
   "webDir": "www",
   "backgroundColor": "#cfeedd",
   "server": { "androidScheme": "https", "iosScheme": "capacitor" },

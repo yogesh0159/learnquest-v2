@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { resolveAliases } from "./animation-aliases.js";
 import { neutralizeRootMotion, isRootPositionTrack } from "./root-motion.js";
 
-const TAG = "[LearnQuest]";
+const TAG = "[GyanRun]";
 const LOOPING = new Set(["RUN", "SPRINT", "WALK", "IDLE", "TALK", "VICTORY"]);
 // Aliases whose airborne rise is supplied by the controller, not the clip.
 const CLAMP_RISE = new Set(["JUMP"]);

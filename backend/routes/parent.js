@@ -340,7 +340,7 @@ router.get("/export", requireAuth("parent"), writeLimiter, asyncRoute(async (req
   for (const child of children) for (const table of ["daily_activity", "jungle_runs", "jungle_subject_stats", "question_log", "level_run_stats", "child_level_progress", "child_rewards", "parent_tasks", "mission_attempts"]) {
     child[table] = (await db.all(`SELECT * FROM ${table} WHERE child_id = ?`, [child.id])).map(({ child_id, parent_id, ...row }) => row);
   }
-  res.setHeader("Content-Disposition", 'attachment; filename="learnquest-my-data.json"');
+  res.setHeader("Content-Disposition", 'attachment; filename="gyanrun-my-data.json"');
   res.json({ exportedAt: new Date().toISOString(), parent, children });
 }));
 

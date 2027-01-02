@@ -1,4 +1,4 @@
-# LearnQuest server for Railway (also runs anywhere Docker runs)
+# GyanRun server for Railway (also runs anywhere Docker runs)
 FROM node:24-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app

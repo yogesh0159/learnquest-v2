@@ -2,7 +2,7 @@ import { FreePlays, FREE_PLAYS, backendReachable, accountUrl } from "./game/jung
 import { GameManager } from "./game/jungle-run/game-manager.js";
 import { QUALITY } from "./game/jungle-run/config.js";
 import { SUBJECTS, TRAILS } from "./game/jungle-run/profile.js";
-import { ACHIEVEMENTS } from "./game/jungle-run/achievements.js";
+import { ACHIEVEMENTS, GYANI_AT } from "./game/jungle-run/achievements.js";
 import { AGES, AGE_IDS, ageGroupFor } from "./game/jungle-run/age-groups.js";
 import { greeting, afterRun, react } from "./game/jungle-run/coach.js";
 import { CardsUi } from "./game/jungle-run/fact-cards.js";
@@ -12,7 +12,7 @@ import { signedInChild } from "./game/jungle-run/progress-sync.js";
 import { buildReport } from "./game/jungle-run/report.js";
 import { i18n, t, LANGS } from "./game/jungle-run/i18n.js";
 
-const TAG = "[LearnQuest]";
+const TAG = "[GyanRun]";
 const $ = (id) => document.getElementById(id);
 const showFatal = (msg) => {
   console.error(`${TAG} FATAL: ${msg}`);
@@ -72,12 +72,13 @@ async function main() {
   };
   /* ---- the coach: a greeting on the start screen, a talk after the run; the answers really change the game ---- */
   const bubble = (box, text, buttons = []) => {
-    box.replaceChildren(); box.hidden = !text; if (!text) return; const face = document.createElement("span"); face.className = "cface"; face.textContent = "\u{1F393}"; const p = document.createElement("p"); p.textContent = text; p.setAttribute("role", "status"); box.append(face, p);
+    box.replaceChildren(); box.hidden = !text; if (!text) return; const face = document.createElement("span"); face.className = "cface"; face.textContent = "\u{1F393}"; const p = document.createElement("p"); p.setAttribute("role", "status"); const name = document.createElement("b"); name.className = "cname"; name.textContent = t("teacher.name"); p.append(name, text); box.append(face, p);
     if (buttons.length) { const r = document.createElement("div"); r.className = "creplies"; for (const [label, fn] of buttons) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", () => { game.audio.play("click"); fn(); }); r.append(b); } box.append(r); }
   };
   const coachMenu = () => {
     const d = game.profile.data, g = greeting({ age: d.settings.age, lang: i18n.lang, games: d.games, best: d.best, practice: d.practice.length });
     bubble($("coachMenu"), g.text, g.replies.map((id) => [t(`coach.${id}`), () => game.requestStart({ mode: id === "practise" ? "practice" : "run" })]));
+    const left = GYANI_AT - (d.correctTotal || 0); if (d.achievements.gyani || (d.games > 0 && left > 0)) { const line = document.createElement("small"); line.className = "ctitle"; line.textContent = `\u{1F393} ${d.achievements.gyani ? t("gyani.title") : t("gyani.left", { n: left })}`; $("coachMenu").append(line); }
   };
   let lastRun = null;
   const coachOver = (done = "") => {
@@ -97,7 +98,7 @@ async function main() {
   const paintChallenge = () => { const c = game.challenge, el = $("challengeLine"); el.hidden = !c || c.played; if (c && !c.played) el.textContent = t("ch.open", { n: c.score, r: c.correct }); };
   const shareLink = () => { const base = window.LQ_CONFIG?.apiBase || location.origin; const path = window.LQ_CONFIG?.apiBase ? "/jungle-local-preview.html" : location.pathname; return `${base}${path}?challenge=${challengeCode(lastRun)}`; };
   const send = async (button, text, url) => {
-    try { if (navigator.share) { await navigator.share({ title: "LearnQuest", text, url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+    try { if (navigator.share) { await navigator.share({ title: "GyanRun", text, url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(`${text} ${url}`); game.hud.toast(t("ch.copied"), "good", 2600); button.textContent = `\u2705 ${t("ch.copied")}`; } catch { window.prompt(t("ch.share"), url); }
   };
   $("shareBtn").addEventListener("click", () => { if (lastRun) send($("shareBtn"), t("ch.text", { n: Math.floor(lastRun.score) }), shareLink()); });
@@ -106,7 +107,7 @@ async function main() {
   $("inviteBtn").addEventListener("click", () => { game.audio.play("click"); send($("inviteBtn"), t("share.text"), location.origin + location.pathname); });
   $("feedbackBtn").addEventListener("click", () => {                                    // opens the mail app; nothing is sent by itself, and the mail shows everything that is in it
     game.audio.play("click"); const p = window.LQ_PLATFORM || {}; const info = `${p.os || "?"}, ${screen.width}x${screen.height}, ${i18n.lang}, ${game.profile.settings.age}, ${game.qualityId}`;
-    location.href = `mailto:chavansir12@gmail.com?subject=${encodeURIComponent("LearnQuest feedback")}&body=${encodeURIComponent(`${t("fb.body")}\n\n\n---\n${info}`)}`;
+    location.href = `mailto:chavansir12@gmail.com?subject=${encodeURIComponent("GyanRun feedback")}&body=${encodeURIComponent(`${t("fb.body")}\n\n\n---\n${info}`)}`;
   });
   game.events.addEventListener("gameover", (e) => {
     lastRun = { ...e.detail }; $("shareBtn").parentElement.hidden = lastRun.mode !== "run"; $("shareBtn").textContent = t("ch.share"); coachOver();

@@ -43,6 +43,9 @@ jobs:
       - name: Game tests (npm run jungle:test, native:test, platforms:test)
         run: npm run jungle:test && npm run native:test && npm run platforms:test
 
+      - name: Real Life Hacks pages and sitemap are up to date (npm run tips:check)
+        run: npm run tips:check
+
       - name: Offline file list is up to date (npm run pwa:check)
         run: npm run pwa:check
 

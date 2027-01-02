@@ -1,7 +1,7 @@
-# LearnQuest Explorer - how to test EVERYTHING on your computer
+# GyanRun Explorer - how to test EVERYTHING on your computer
 
 ## Quick start (Windows)
-1. Extract the ZIP. Open the folder `LearnQuest_Jungle_Local_Node24_WindowsFix_v3\learnquest`.
+1. Extract the ZIP. Open the folder `GyanRun_Jungle_Local_Node24_WindowsFix_v3\learnquest`.
 2. Double-click **`START_EXPLORER_ALL.bat`**. (Needs Node.js 24 LTS. The first start may install a few small packages: no compiler, no Python.)
 3. Your browser opens the **Explorer Hub**: `http://127.0.0.1:4000/explorer.html`.
 4. Keep the black window open while you test. Close it (or Ctrl+C) to stop.

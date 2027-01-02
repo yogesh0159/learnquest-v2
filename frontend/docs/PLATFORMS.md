@@ -1,4 +1,4 @@
-# LearnQuest on every platform: website, Android, iOS, Windows / macOS / Linux
+# GyanRun on every platform: website, Android, iOS, Windows / macOS / Linux
 
 One game, one code base (JavaScript + WebGL, with a small C/C++ WebAssembly core). Each platform is the same game inside a different "shell":
 

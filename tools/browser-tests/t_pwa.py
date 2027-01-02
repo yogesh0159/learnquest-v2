@@ -56,7 +56,7 @@ async def part_b(p):
         await pg.goto(U,wait_until="commit"); await pg.wait_for_function("window.LQ_JUNGLE&&window.LQ_JUNGLE.ready",timeout=120000); await E("LQ_JUNGLE.stopLoop()")
         diag=await E("LQ_JUNGLE.assets.diagnostics()"); ok("OFFLINE: the game starts from the saved copy with every real 3D model (no placeholders)",not diag['failures'] and not [a for a in diag['assets'] if a.get('usedFallback')],f"{len(diag['assets'])} models")
         await E("LQ_JUNGLE.start(); LQ_JUNGLE.player.invulnerable=1e9; LQ_JUNGLE.advance(5)"); ok("OFFLINE: a run plays (distance grows)",await E("LQ_JUNGLE.stats.distance")>20)
-        await pg.goto(B+"/explorer.html",wait_until="commit"); await pg.wait_for_timeout(1500); ok("OFFLINE: another page of the app opens from the saved copy",'LearnQuest Explorer Hub' in await E("document.body.innerText"))
+        await pg.goto(B+"/explorer.html",wait_until="commit"); await pg.wait_for_timeout(1500); ok("OFFLINE: another page of the app opens from the saved copy",'GyanRun Explorer Hub' in await E("document.body.innerText"))
         await pg.goto(B+"/some-page-never-visited.html",wait_until="commit"); await pg.wait_for_timeout(1500); ok("OFFLINE: a page that was never saved shows the friendly offline page",'You are offline' in await E("document.body.innerText"))
         errs=[(t,m[:140]) for t,m in logs if t in('pageerror',)]; ok("no script errors",not errs,str(errs[:2])); await b.close()
     finally:

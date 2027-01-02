@@ -3,7 +3,7 @@ import { GLTFLoader } from "/vendor/three-addons/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "/vendor/three-addons/utils/SkeletonUtils.js";
 import { ASSET_REGISTRY } from "./config.js";
 
-const TAG = "[LearnQuest]";
+const TAG = "[GyanRun]";
 
 export class AssetLoadError extends Error {
   constructor(key, url, cause) {

@@ -1,4 +1,4 @@
-# LearnQuest on every platform: website, Android, iOS, Windows / macOS / Linux
+# GyanRun on every platform: website, Android, iOS, Windows / macOS / Linux
 
 One game, one code base (JavaScript + WebGL, with a small C/C++ WebAssembly core). Each platform is the same game inside a different "shell":
 
@@ -25,7 +25,7 @@ The game itself decides its picture quality for each device (graphics card, memo
 * A new version is downloaded in the background; the player taps **Reload now** (a run is never interrupted).
 
 ## 3. Android app
-**Easiest way (no Android Studio):** push to GitHub, then Actions -> **Build Android app** -> Run workflow. It builds on GitHub's servers and gives you `LearnQuest-release.aab` (upload to Play Console), a signed `.apk` and a test `.apk`. Full steps, secrets for the upload key and the Play Console forms: **`PLAYSTORE_GUIDE.md`**; store texts, graphics and form answers: `mobile/store-listing/`.
+**Easiest way (no Android Studio):** push to GitHub, then Actions -> **Build Android app** -> Run workflow. It builds on GitHub's servers and gives you `GyanRun-release.aab` (upload to Play Console), a signed `.apk` and a test `.apk`. Full steps, secrets for the upload key and the Play Console forms: **`PLAYSTORE_GUIDE.md`**; store texts, graphics and form answers: `mobile/store-listing/`.
 
 **Own computer (Windows / macOS / Linux):** Node 22+, JDK 21, Android SDK 36.
 ```

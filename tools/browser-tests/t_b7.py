@@ -24,7 +24,7 @@ async def part_b(p):
     # ---------- calibration, caching, signature, manual override (real localStorage)
     b,pg,logs=await launch(p,960,540); await boot(pg,URL+"&calibrate=1"); E=pg.evaluate; await E("LQ_JUNGLE.stopLoop(); localStorage.removeItem('learnquest.device.v1')")
     d=await E("({cls:LQ_JUNGLE.gpuClass,cap:LQ_JUNGLE.device.cap,start:LQ_JUNGLE.device.start,auto:LQ_JUNGLE.autoGraphics})"); ok("static analysis ran before the game: software renderer -> ceiling low, safe start low",d['cls']=='software' and d['cap']=='low' and d['start']=='low' and d['auto'],str(d))
-    ok("analysis is logged on start (graphics, screen, memory, cores, ceiling)",any(m.startswith("[LearnQuest] Device:") and "up to" in m for t,m in logs),[m for t,m in logs if "Device:" in m][:1] and [m for t,m in logs if "Device:" in m][0][:140])
+    ok("analysis is logged on start (graphics, screen, memory, cores, ceiling)",any(m.startswith("[GyanRun] Device:") and "up to" in m for t,m in logs),[m for t,m in logs if "Device:" in m][:1] and [m for t,m in logs if "Device:" in m][0][:140])
     # strong GPU: pretend every level holds 60 fps
     await E("LQ_JUNGLE.device.cap='ultra'; LQ_JUNGLE.device.start='high'"); await E(FAKE_JS,{"high":60,"ultra":60,"balanced":60}); r=await E("LQ_JUNGLE.calibrate({force:true})"); pr=await E("window.__probed")
     ok("strong device: tests High then Ultra and keeps Ultra (4K)",r['tier']=='ultra' and pr==['high','ultra'] and await E("LQ_JUNGLE.qualityId")=='ultra',str(pr))

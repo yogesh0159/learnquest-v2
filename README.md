@@ -1,10 +1,10 @@
-# LearnQuest - Jungle Run
+# GyanRun (before: LearnQuest Jungle Run)
 
 **Play it live (GitHub Pages):** `https://YOUR-USER.github.io/YOUR-REPOSITORY/`  ·  setup steps: [GITHUB_PAGES.md](GITHUB_PAGES.md)  ·  all platforms (Android, iPhone, desktop): [PLATFORMS.md](PLATFORMS.md)
 
-# LearnQuest — 3D Jungle Runner + Learning Platform
+# GyanRun — 3D Jungle Runner + Learning Platform
 
-LearnQuest is a parent + child gamified learning web app. This build is ready for a GitHub → Railway deployment and uses Railway MySQL when `MYSQL_URL` is configured.
+GyanRun is a parent + child gamified learning web app. This build is ready for a GitHub → Railway deployment and uses Railway MySQL when `MYSQL_URL` is configured.
 
 ## What is included
 
@@ -65,7 +65,7 @@ Set Railway service **Root Directory** to:
 /learnquest
 ```
 
-Add these variables to the LearnQuest application service:
+Add these variables to the GyanRun application service:
 
 ```text
 JWT_SECRET=<long-random-secret>

@@ -12,13 +12,13 @@ def serve(site,base,port):
 def build(base,out):
     subprocess.run(["node","scripts/build-pages.mjs","--base",base,"--out",out],cwd=PROJ,check=True,stdout=subprocess.DEVNULL)
 async def part_a(p):
-    site="/tmp/site-sub"; base="/LearnQuest/"; build(base,site); port=8081; pr=serve(site,base,port); B=f"http://127.0.0.1:{port}{base}"
+    site="/tmp/site-sub"; base="/GyanRun/"; build(base,site); port=8081; pr=serve(site,base,port); B=f"http://127.0.0.1:{port}{base}"
     try:
         b,pg,logs=await launch(p,960,540,service_workers="allow"); ctx=pg.context; E=pg.evaluate; bad=[]
         pg.on("response",lambda r: bad.append((r.status,r.url.replace(f"http://127.0.0.1:{port}",""))) if r.status>=400 and 'favicon' not in r.url else None)
         pg.on("requestfailed",lambda r: bad.append(("failed",r.failure,r.url.replace(f"http://127.0.0.1:{port}",""))) if r.url.startswith(f"http://127.0.0.1:{port}") and "ERR_ABORTED" not in str(r.failure) else None)     # a request cancelled because the visitor already moved to another page is not a missing file     # only this site; Google Fonts is external
         await pg.goto(B,wait_until="load"); await pg.wait_for_selector(".hero-ctas",timeout=30000); await pg.wait_for_function("document.querySelector('.hero-ctas a').innerText.length>5",timeout=20000)
-        ok("opening the project address (…/LearnQuest/) shows the HOME PAGE and stays there (no redirect into the game)",pg.url==B or pg.url==B+"index.html",pg.url)
+        ok("opening the project address (…/GyanRun/) shows the HOME PAGE and stays there (no redirect into the game)",pg.url==B or pg.url==B+"index.html",pg.url)
         h1=await E("document.querySelector('.hero-ctas').innerText.replace(/\\n/g,' | ')"); ok("home page: hero title, Play button and 'See how it works'; no self-check, 3D lab or account links","Play game" in h1 and "Learn more" in h1 and await E("!!document.querySelector('.hero-ctas a[href=\"jungle-local-preview.html\"]') && !!document.querySelector('.hero-ctas a[href=\"#how\"]') && !document.querySelector('a[href*=\"selftest\"], a[href*=\"character-lab\"], [data-family]')"),h1)
         await pg.click('[data-lang="hi"]'); await pg.wait_for_function("document.querySelector('[data-h=cta_play]').innerText.includes('गेम')",timeout=10000); ok("home page switches to Hindi (title, Play button)",'गेम' in await E("document.querySelector('[data-h=cta_play]').innerText"))
         await pg.click('[data-lang="en"]')

@@ -161,3 +161,11 @@ Overview and checklist: `SECURITY.md`. Attack tests: `backend/test/security.test
 - **New for families:** change password, new PIN, sign out everywhere, download my data, consent at sign-up, profiles from 4 to 99 years.
 - **Pages:** only the project's own scripts run (fingerprints, also on GitHub Pages); fonts come from our own server; Share and Feedback buttons; a photo for shared links.
 - **Pipeline:** exact package versions, pinned GitHub actions, `npm audit`, CodeQL, Dependabot; the server does not run as administrator.
+
+## 2 January 2027: new name GyanRun, coach Gyani, Real Life Hacks pages
+
+- The game is called **GyanRun** (Hindi/Marathi: ज्ञानरन). Before: LearnQuest Jungle Run. Unchanged on purpose: the repository and web address (`learnquest-v2`), the storage keys (`learnquest.*`, so saved scores stay), the Android / desktop package name (`com.learnquest.junglerun`) and the database.
+- The coach who runs behind the player is **Gyani**. 50 right answers in all runs together give the player the title "Gyani".
+- **Real Life Hacks**: `frontend/tips/<en|hi|mr>/`, 8 topics in 3 languages, built from the questions of the game (`npm run tips:build`, texts in `scripts/tips-content.mjs`), with share buttons, `sitemap.xml` and `robots.txt`.
+- The address for search engines stands in `scripts/site.mjs`. New domain: change that line and the addresses in `index.html` and `jungle-local-preview.html`, then `npm run tips:build && npm run pwa:build`; `npm run tips:check` finds what was forgotten.
+- New Play Store texts and pictures in `mobile/store-listing/`.

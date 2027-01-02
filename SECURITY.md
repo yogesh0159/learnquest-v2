@@ -1,7 +1,7 @@
 # Security
 
 ## Report a problem
-Please write to **chavansir12@gmail.com** (subject "LearnQuest security"). Do not open a public issue. English, Hindi or Marathi is fine. Please do not test with the accounts of other people.
+Please write to **chavansir12@gmail.com** (subject "GyanRun security"). Do not open a public issue. English, Hindi or Marathi is fine. Please do not test with the accounts of other people.
 
 ## What protects the accounts
 | Risk | Protection |

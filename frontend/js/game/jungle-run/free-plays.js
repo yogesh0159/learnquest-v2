@@ -3,7 +3,7 @@
  *  - every run started from the menu (Play, Play again, Enter) counts, on this device;
  *  - a signed-in parent or child (token saved by js/api.js) plays without a limit;
  *  - the 4th run is stopped: the player is sent to create a parent account (and then a child profile);
- *  - if no LearnQuest server can be reached (a plain web page without a backend), nobody is locked out: the player may continue as a guest.
+ *  - if no GyanRun server can be reached (a plain web page without a backend), nobody is locked out: the player may continue as a guest.
  * ?freeplays=off turns the limit off (tests, demos); ?freeplays=reset starts counting again.
  */
 export const FREE_PLAYS = 3;
@@ -24,7 +24,7 @@ export class FreePlays {
   reset() { try { this.storage.removeItem(KEY); } catch { /* ignore */ } }
 }
 
-/** Is there a LearnQuest server (accounts) behind this page?  apiBase "" = the same site. */
+/** Is there a GyanRun server (accounts) behind this page?  apiBase "" = the same site. */
 export async function backendReachable(apiBase = "", timeoutMs = 2500, fetchFn = globalThis.fetch) {
   try { const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), timeoutMs); const r = await fetchFn(`${apiBase}/api/health`, { signal: ctl.signal, cache: "no-store" }); clearTimeout(timer); if (!r.ok) return false; const j = await r.json().catch(() => null); return !!(j && j.ok); }
   catch { return false; }

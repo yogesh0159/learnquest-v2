@@ -1,7 +1,7 @@
 {
   "name": "learnquest-backend",
   "version": "1.0.0",
-  "description": "LearnQuest gamified learning platform API and game server",
+  "description": "GyanRun gamified learning platform API and game server",
   "main": "server.js",
   "type": "commonjs",
   "engines": {

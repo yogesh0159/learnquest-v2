@@ -25,7 +25,7 @@ let win, port;
 async function createWindow() {
   const server = createServer(path.join(__dirname, "app")); port = await listen(server, PREFERRED_PORT);
   const b = loadBounds();
-  win = new BrowserWindow({ width: b.width || 1280, height: b.height || 720, x: b.x, y: b.y, minWidth: 800, minHeight: 480, backgroundColor: "#cfeedd", show: false, autoHideMenuBar: true, title: "LearnQuest Jungle Run",
+  win = new BrowserWindow({ width: b.width || 1280, height: b.height || 720, x: b.x, y: b.y, minWidth: 800, minHeight: 480, backgroundColor: "#cfeedd", show: false, autoHideMenuBar: true, title: "GyanRun",
     icon: path.join(__dirname, "build", "icon.png"), fullscreen: !!b.fullscreen,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, nodeIntegration: false, additionalArguments: [`--lq-api-base=${apiBase()}`] } });
   win.once("ready-to-show", () => win.show());
@@ -54,7 +54,7 @@ async function runSelfTest() {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: "Game", submenu: [{ label: "Play Jungle Run", click: () => win.loadURL(`http://127.0.0.1:${port}/jungle-local-preview.html?source=desktop`) }, { label: "Parent / child accounts", click: () => win.loadURL(`http://127.0.0.1:${port}/index.html`) }, { type: "separator" }, { role: "quit" }] },
+    { label: "Game", submenu: [{ label: "Play GyanRun", click: () => win.loadURL(`http://127.0.0.1:${port}/jungle-local-preview.html?source=desktop`) }, { label: "Parent / child accounts", click: () => win.loadURL(`http://127.0.0.1:${port}/index.html`) }, { type: "separator" }, { role: "quit" }] },
     { label: "View", submenu: [{ role: "togglefullscreen", accelerator: "F11" }, { role: "reload" }, { role: "resetZoom" }] },
   ]));
   createWindow();

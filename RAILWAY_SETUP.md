@@ -1,4 +1,4 @@
-# Railway: put the LearnQuest server online (do this FIRST)
+# Railway: put the GyanRun server online (do this FIRST)
 
 The Android app and the website talk to this server for parent accounts, child profiles and progress. The repository root is the project; a `Dockerfile` and `railway.json` are included, so Railway builds it by itself.
 
@@ -14,7 +14,7 @@ The Android app and the website talk to this server for parent accounts, child p
 | `JWT_SECRET` | a long random text (32+ characters). Use the one in `android-keys/RAILWAY_VARIABLES.txt` if you got it, or generate your own. Never share it, never change it later (everyone gets logged out). |
 | `MYSQL_URL` | `${{MySQL.MYSQL_URL}}` (type exactly this; Railway fills it in. If your database service has another name, use that name instead of `MySQL`) |
 | `RESEND_API_KEY` | optional: the key from https://resend.com for "Forgot password" emails |
-| `MAIL_FROM` | optional, together with the key: `LearnQuest <no-reply@your-domain.com>` (the domain must be verified at Resend) |
+| `MAIL_FROM` | optional, together with the key: `GyanRun <no-reply@your-domain.com>` (the domain must be verified at Resend) |
 | `PUBLIC_URL` | only with your own domain: `https://play.your-domain.com` (without it the Railway address is used in emails) |
 | `KEEP_ROOT` | normally not set. Only if the server cannot read its own files: `1` |
 | `APP_ORIGINS` | `1` (lets the Android app talk to the server) |

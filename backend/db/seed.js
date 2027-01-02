@@ -466,7 +466,7 @@ async function seedDatabase() {
     }
   }
 
-  console.log("✅ LearnQuest content ready:", {
+  console.log("✅ GyanRun content ready:", {
     subjects: subjects.length,
     bundledQuestions: questions.length,
     worlds: worlds.length,

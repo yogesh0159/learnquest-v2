@@ -576,4 +576,10 @@ test("fact cards: one per fact, only for real facts, kept in the profile, damage
 });
 
 await Promise.all(pending);
+console.log("coach Gyani and the title");
+test("50 right answers in all runs together give the title Gyani, once; the words exist in three languages and nobody says Teacher any more", () => {
+  const ids = (total, now) => evaluateAchievements({ correct: now }, { games: 2, totalCoins: 0, correctTotal: total, achievements: {} }); assert.ok(!ids(40, 9).includes("gyani") && ids(40, 10).includes("gyani") && ids(50, 0).includes("gyani"));
+  assert.ok(!evaluateAchievements({ correct: 5 }, { correctTotal: 90, achievements: { gyani: 1 } }).includes("gyani"));
+  for (const lang of ["en", "hi", "mr"]) { for (const k of ["ach.gyani.t", "ach.gyani.d", "gyani.now", "gyani.title", "gyani.left"]) assert.ok(STRINGS[lang][k], `${lang} ${k}`); for (const [k, v] of Object.entries(STRINGS[lang])) assert.ok(!/\bteacher\b|टीचर|learnquest|लर्नक्वेस्ट/i.test(v), `${lang} ${k}: ${v}`); }
+  for (const lang of ["en", "hi", "mr"]) for (const age of AGE_IDS) assert.match(greeting({ age, lang }).text, lang === "en" ? /Gyani/ : /ज्ञानी/); });
 console.log(`\n${passed} tests passed`);

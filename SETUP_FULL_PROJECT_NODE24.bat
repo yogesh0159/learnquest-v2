@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 echo.
 echo ==============================================
-echo   LearnQuest Full Local Setup - Node 24
+echo   GyanRun Full Local Setup - Node 24
 
 echo ==============================================
 echo.
@@ -53,7 +53,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo SUCCESS: LearnQuest is installed for Node 24.
+echo SUCCESS: GyanRun is installed for Node 24.
 echo For Jungle-only preview: START_JUNGLE_LOCAL.bat
 echo For backend: npm start
 pause

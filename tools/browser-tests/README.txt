@@ -42,7 +42,7 @@ Update 16 (apps and platforms):
 
 Update 17 (teacher): t_b9.py a|b|c  the friendly teacher who runs behind the child and asks the rescue question (31 checks, Jungle-only server 5177)
 
-Update 18 (GitHub Pages): t_pages.py a|b  the built site served like GitHub Pages under /LearnQuest/ (a: game, no 404, service worker scope, real offline) and at the root (b).
+Update 18 (GitHub Pages): t_pages.py a|b  the built site served like GitHub Pages under /GyanRun/ (a: game, no 404, service worker scope, real offline) and at the root (b).
      scripts/test-pages.mjs checks a built site; scripts/serve-pages.mjs serves it like Pages.
 
 Update 19 (premium experience): t_free.py a|b  three free runs and the account gate (a: no server = guest, b: full backend -> parent sign-up)

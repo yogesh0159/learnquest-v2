@@ -22,6 +22,8 @@
     "native:build": "sh native/build.sh",
     "native:all": "sh native/run_all_tests.sh",
     "engine:test": "cd backend && node --disable-warning=ExperimentalWarning --test test/engine.test.js",
+    "tips:build": "node scripts/build-tips.mjs",
+    "tips:check": "node scripts/build-tips.mjs --check",
     "pwa:build": "node scripts/build-pwa.mjs",
     "pwa:check": "node scripts/build-pwa.mjs --check",
     "platforms:test": "node scripts/test-platforms.mjs",

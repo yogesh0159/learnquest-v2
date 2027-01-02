@@ -1,4 +1,4 @@
-"""LearnQuest engine worker (Python).  The Node backend starts this process once and talks to it with one JSON object per line:
+"""GyanRun engine worker (Python).  The Node backend starts this process once and talks to it with one JSON object per line:
 
     -> {"id": 7, "method": "question.at", "params": {"seed": 42, "index": 3, "subject": "math", "level": 2}}
     <- {"id": 7, "result": {...}}            or   {"id": 7, "error": "message"}
